@@ -278,25 +278,28 @@ product('diningChairs',-3.95,-1.36,0,g=>{
 // Independent prayer corner, moved along the left wall toward the foyer so no dining chair sits in front.
 const poojaShutters=[];
 product('pooja',-5.71,.86,Math.PI/2,g=>{
- // Contemporary Indian shrine: walnut storage, a temple-inspired frame and brass jali.
- box(g,0,1.42,-.20,1.76,2.76,.14,M.ivory);
- cabinet(g,0,.40,.08,1.68,.68,.55,4,M.walnut,M.brass);
+ // Teak-toned shrine with carved ivory lattice doors and brass hardware.
+ const teakMap=grain('#9a6138','#e5b484','#65371e');
+ const teak=mat('#ffffff',.52,.02,teakMap);
+ const carvedIvory=mat('#dfcbb0',.55,.02);
+ box(g,0,1.42,-.20,1.76,2.76,.14,teak);
+ cabinet(g,0,.40,.08,1.68,.68,.55,4,teak,M.brass);
  box(g,0,.77,.10,1.76,.06,.62,M.quartz);
- box(g,0,1.75,-.105,1.45,1.90,.05,M.ash);
+ box(g,0,1.75,-.105,1.45,1.90,.05,carvedIvory);
  // Side jali panels, each with small diamond motifs.
  for(const side of [-1,1]){
   const cx=side*.69;
-  box(g,cx,1.76,.015,.23,1.82,.055,M.walnut);
+  box(g,cx,1.76,.015,.23,1.82,.055,teak);
   for(let row=0;row<7;row++){
    const y=1.02+row*.235,z=.055;
    const diamond=[[cx,y-.085,z],[cx-.07,y,z],[cx,y+.085,z],[cx+.07,y,z],[cx,y-.085,z]];
    for(let i=0;i<4;i++)rod(g,diamond[i],diamond[i+1],.006,M.brass);
   }
-  box(g,side*.82,1.76,.09,.045,1.95,.30,M.walnut);
+  box(g,side*.82,1.76,.09,.045,1.95,.30,teak);
   box(g,side*.82,1.76,.25,.012,1.88,.018,M.brass);
  }
  // Stepped top evokes a mandap while retaining a clean modern profile.
- box(g,0,2.70,.08,1.78,.11,.43,M.walnut);
+ box(g,0,2.70,.08,1.78,.11,.43,teak);
  box(g,0,2.77,.08,1.60,.035,.38,M.brass);
  box(g,0,2.62,.15,1.50,.015,.12,M.glow);
  for(const side of [-1,1]){
@@ -305,17 +308,17 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
   sphere(g,side*.48,2.325,.25,.018,.018,.018,M.brass);
  }
  // Hinged ivory lattice shutters, positioned at the outer frame.
- const jaliIvory=mat('#e7ddca',.58,.02);
+ const jaliIvory=carvedIvory;
  for(const side of [-1,1]){
   const hinge=group(g,side*.75,0,.30);
   const center=-side*.37, edge=-side*.72;
   box(hinge,center,1.76,0,.74,.045,.035,jaliIvory);
   box(hinge,center,.85,0,.74,.045,.035,jaliIvory);
   for(const x of [0,edge])box(hinge,x,1.76,0,.04,1.84,.035,jaliIvory);
-  for(let row=0;row<8;row++){
-   const y=1.00+row*.21;
-   for(let col=0;col<3;col++){
-    const x=-side*(.12+col*.24),w=.095,h=.085,z=.024;
+  for(let row=0;row<10;row++){
+   const y=.98+row*.175;
+   for(let col=0;col<4;col++){
+    const x=-side*(.09+col*.18),w=.075,h=.075,z=.024;
     const d=[[x,y-h,z],[x-w,y,z],[x,y+h,z],[x+w,y,z],[x,y-h,z]];
     for(let k=0;k<4;k++)rod(hinge,d[k],d[k+1],.006,jaliIvory);
    }
@@ -324,8 +327,8 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
   poojaShutters.push({hinge,side});
  }
  // Ivory frame, inset shelf and warm-lit prayer niche.
- box(g,0,2.57,.19,1.42,.09,.08,M.ivory);
- for(const x of [-.72,.72])box(g,x,1.76,.20,.055,1.69,.08,M.ivory);
+ box(g,0,2.57,.19,1.42,.09,.08,carvedIvory);
+ for(const x of [-.72,.72])box(g,x,1.76,.20,.055,1.69,.08,carvedIvory);
  // Compact prayer mat occupies the clear floor in front of the shrine, distinctly outside dining seating.
  rounded(g,0,.018,.93,1.12,.025,.90,.006,mat('#a89577',.96,0,fabricTex));
  // A simple raised plinth and two diyas frame the central idol.
@@ -338,10 +341,9 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
 });
 product('crockery',-4.25,-2.57,0,g=>{
  // Four bronze-framed glazed display bays over a taupe base.
- const taupe=mat('#b6a79a',.46,.025),darkWood=mat('#49382c',.5,.02);
+ const taupe=mat('#a99989',.46,.025),darkWood=mat('#493428',.5,.02);
  const frame=mat('#3f342b',.36,.35),trim=mat('#a98a5f',.32,.62);
  const glass=mat('#bcae98',.15,.04,null,{transparent:true,opacity:.10,depthWrite:false,side:T.DoubleSide});
- const light=mat('#f9dca5',.5,0,null,{emissive:0xffc978,emissiveIntensity:1.3});
  const ceramic=mat('#eee6d6',.5,.02);
  box(g,0,.425,0,2.65,.78,.53,taupe);
  box(g,0,.065,.015,2.65,.065,.55,frame);
@@ -356,14 +358,13 @@ product('crockery',-4.25,-2.57,0,g=>{
  for(const x of [-1.30,1.30])box(g,x,1.80,.03,.05,1.94,.46,frame);
  for(const y of [.85,1.30,1.77,2.24,2.76]){
   box(g,0,y,.03,2.58,.035,.44,frame);
-  if(y>.9)box(g,0,y-.025,.18,2.50,.012,.025,light);
  }
  for(let i=0;i<4;i++){
   const x=(i-1.5)*.65;
   box(g,x,1.80,.30,.61,1.88,.012,glass);
   for(const dx of [-.313,.313]){box(g,x+dx,1.80,.316,.025,1.91,.022,frame);box(g,x+dx,1.80,.329,.006,1.85,.008,trim);}
   for(const y of [.86,2.75])box(g,x,y,.318,.63,.023,.022,trim);
-  // Simple plates, bowls and stemware for the lit shelves.
+  // Simple plates, bowls and stemware for the display shelves.
   for(let j=0;j<4;j++)cyl(g,x-.10,1.36+j*.027,.025,.10,.10,.018,ceramic,20);
   for(const dx of [-.13,.11]){cyl(g,x+dx,1.86,.02,.055,.035,.13,ceramic,16);}
   for(const dx of [-.16,-.05,.06,.17]){
@@ -1039,7 +1040,7 @@ const views=[
  {title:'Living divider',room:'Living',desc:'An open walnut and champagne partition with vertical fins, illuminated display shelves and concealed storage, separating living and dining without blocking the passage.',pos:[-2.72,1.72,3.45],look:[-3.55,1.40,.10],via:[[-2.65,1.75,3.70]]},
  {title:'Dining table',room:'Dining',desc:'A sculptural stone table, upholstered seating and warm pendant lighting.',pos:[-3.92,1.85,2.15],look:[-3.95,1.22,-1.56],via:[[-3.55,1.75,1.25]]},
  {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-2.05,1.65,.86],look:[-5.65,1.36,.86],via:[[-3.48,1.65,.50]]},
- {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with warm lighting and a taupe drawer base.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
+ {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with a taupe drawer base.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
  {title:'Modular kitchen',room:'Kitchen',desc:'Light sage-green base shutters, white upper cabinetry and subtle white accents.',pos:[-3.42,1.6,-.15],look:[-3.42,1.35,-4.54]},
  {title:'Kitchen island',room:'Kitchen',desc:'A white stone waterfall island with light sage-green shutters and brushed brass fittings.',pos:[-2.34,1.72,-.25],look:[-2.34,.95,-3.18]},
  {title:'Study table & library rack',room:'Workspace',desc:'A warm taupe and graphite study with champagne hardware, edge-pull drawers and an illuminated library rack.',pos:[1.25,1.62,-.83],look:[.65,1.40,-4.48],via:[[.65,1.7,-1.65]]},
@@ -1139,13 +1140,13 @@ function paint(now){
  productGroups.forEach(({g})=>{g.visible=furniture>.01;g.scale.y=Math.max(.001,furniture);});
  const nearest=Math.round(raw);
  const hidden={
-  4:['sofa'],7:['pooja','kitchen','island','tv','divider','sofa','livingTable'],8:['dining','crockery'],9:['dining','island','pooja','kitchen','divider'],10:['crockery','dining','island','tv','divider','pooja'],11:['crockery','dining','tv','divider'],
+  4:['sofa'],7:['pooja','kitchen','island','tv','divider','sofa','livingTable'],8:['dining','crockery'],9:['dining','island','kitchen','divider'],10:['crockery','dining','island','tv','divider','pooja'],11:['crockery','dining','tv','divider'],
   13:['bed','walkin','dressing'],14:['bed','wardrobe','study','island'],15:['wardrobe','walkin'],16:['bed','wardrobe'],17:[]
  }[nearest]||[];
  productGroups.forEach(({id,g})=>{if(hidden.includes(id)||(id==='diningChairs'&&hidden.includes('dining'))||(id==='studyChair'&&hidden.includes('study')))g.visible=false;});
  entrance.visible=build>.05;entrance.scale.y=Math.max(.001,build);
  entryHinge.rotation.y=Math.PI*.50*ease((raw-3.08)/.55)*(1-ease((raw-3.72)/.25));
- const shrineOpen=ease((raw-7.55)/.52)*(1-ease((raw-9.05)/.5));
+ const shrineOpen=ease((raw-7.65)/1.05)*(1-ease((raw-8.9)/.95));
  poojaShutters.forEach(({hinge,side})=>{hinge.rotation.y=side*1.33*shrineOpen;});
  ceiling.visible=u>1.50;extras.visible=furniture>.85&&nearest!==13;windows.visible=build>.94&&cut<.1;
  rug.visible=furniture>.8;contacts.forEach(o=>o.visible=furniture>.9);
