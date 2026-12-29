@@ -198,7 +198,7 @@ const roof=group(shell);const roofMat=mat('#d5ccbd',.9,0,null,{transparent:true,
 box(roof,0,2.93,0,12.25,.17,10.25,roofMat);
 const roofEdge=mat('#b6aa98',.8,0,null,{transparent:true,opacity:1});
 box(roof,0,3.03,0,12.32,.045,10.32,roofEdge);
-function product(id,x,z,yaw,make){let g=group(model,x,.015,z,yaw);make(g);batch(g);productGroups.push({id,g});return g;}
+function product(id,x,z,yaw,make){let g=group(model,x,.015,z,yaw);make(g);const movable=g.children.filter(o=>o.userData.keepMoving);movable.forEach(o=>g.remove(o));batch(g);movable.forEach(o=>g.add(o));productGroups.push({id,g});return g;}
 const featureGreen=mat('#435d53',.38,.12);
 const featureIvory=mat('#d7d1c7',.48,.03);
 product('foyer',-5.57,3.4,Math.PI/2,g=>{
@@ -279,24 +279,17 @@ product('diningChairs',-3.95,-1.36,0,g=>{
 const poojaShutters=[];
 product('pooja',-5.71,.86,Math.PI/2,g=>{
  // Teak-toned shrine with carved ivory lattice doors and brass hardware.
- const teakMap=grain('#9a6138','#e5b484','#65371e');
+ const teakMap=grain('#80502e','#c69361','#49301e');
  const teak=mat('#ffffff',.52,.02,teakMap);
  const carvedIvory=mat('#dfcbb0',.55,.02);
  box(g,0,1.42,-.20,1.76,2.76,.14,teak);
  cabinet(g,0,.40,.08,1.68,.68,.55,4,teak,M.brass);
  box(g,0,.77,.10,1.76,.06,.62,M.quartz);
  box(g,0,1.75,-.105,1.45,1.90,.05,carvedIvory);
- // Side jali panels, each with small diamond motifs.
+ // Full-depth teak jambs frame the shrine.
  for(const side of [-1,1]){
-  const cx=side*.69;
-  box(g,cx,1.76,.015,.23,1.82,.055,teak);
-  for(let row=0;row<7;row++){
-   const y=1.02+row*.235,z=.055;
-   const diamond=[[cx,y-.085,z],[cx-.07,y,z],[cx,y+.085,z],[cx+.07,y,z],[cx,y-.085,z]];
-   for(let i=0;i<4;i++)rod(g,diamond[i],diamond[i+1],.006,M.brass);
-  }
-  box(g,side*.82,1.76,.09,.045,1.95,.30,teak);
-  box(g,side*.82,1.76,.25,.012,1.88,.018,M.brass);
+  box(g,side*.82,1.76,.08,.085,1.95,.48,teak);
+  box(g,side*.78,1.76,.325,.012,1.88,.012,M.brass);
  }
  // Stepped top evokes a mandap while retaining a clean modern profile.
  box(g,0,2.70,.08,1.78,.11,.43,teak);
@@ -307,23 +300,18 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
   cyl(g,side*.48,2.37,.25,.045,.075,.07,M.brass,24);
   sphere(g,side*.48,2.325,.25,.018,.018,.018,M.brass);
  }
- // Hinged ivory lattice shutters, positioned at the outer frame.
- const jaliIvory=carvedIvory;
+ // Moving framed shutters with matte inset panels and restrained carved detailing.
+ const panel=mat('#d7c7b1',.55,.02),reveal=mat('#967e62',.48,.14);
  for(const side of [-1,1]){
-  const hinge=group(g,side*.75,0,.30);
-  const center=-side*.37, edge=-side*.72;
-  box(hinge,center,1.76,0,.74,.045,.035,jaliIvory);
-  box(hinge,center,.85,0,.74,.045,.035,jaliIvory);
-  for(const x of [0,edge])box(hinge,x,1.76,0,.04,1.84,.035,jaliIvory);
-  for(let row=0;row<10;row++){
-   const y=.98+row*.175;
-   for(let col=0;col<4;col++){
-    const x=-side*(.09+col*.18),w=.075,h=.075,z=.024;
-    const d=[[x,y-h,z],[x-w,y,z],[x,y+h,z],[x+w,y,z],[x,y-h,z]];
-    for(let k=0;k<4;k++)rod(hinge,d[k],d[k+1],.006,jaliIvory);
-   }
-  }
-  box(hinge,edge+side*.07,1.48,.03,.018,.24,.025,M.brass);
+  const hinge=group(g,side*.75,0,.30);hinge.userData.keepMoving=true;
+  const center=-side*.37, edge=-side*.735;
+  box(hinge,center,1.76,0,.73,1.82,.055,teak);
+  box(hinge,center,1.76,.032,.62,1.68,.018,panel);
+  for(const x of [-side*.075,-side*.665])box(hinge,x,1.76,.044,.012,1.60,.01,reveal);
+  for(const y of [.97,2.55])box(hinge,center,y,.044,.59,.012,.01,reveal);
+  // Short carved flutes add detail without crossing the centre opening.
+  for(let k=0;k<7;k++)box(hinge,-side*(.16+k*.07),1.76,.045,.008,1.36,.009,reveal);
+  box(hinge,edge+side*.085,1.48,.06,.025,.24,.035,M.brass);
   poojaShutters.push({hinge,side});
  }
  // Ivory frame, inset shelf and warm-lit prayer niche.
@@ -1146,7 +1134,7 @@ function paint(now){
  productGroups.forEach(({id,g})=>{if(hidden.includes(id)||(id==='diningChairs'&&hidden.includes('dining'))||(id==='studyChair'&&hidden.includes('study')))g.visible=false;});
  entrance.visible=build>.05;entrance.scale.y=Math.max(.001,build);
  entryHinge.rotation.y=Math.PI*.50*ease((raw-3.08)/.55)*(1-ease((raw-3.72)/.25));
- const shrineOpen=ease((raw-7.65)/1.05)*(1-ease((raw-8.9)/.95));
+ const shrineOpen=ease((raw-7.4)/.75)*(1-ease((raw-8.55)/.70));
  poojaShutters.forEach(({hinge,side})=>{hinge.rotation.y=side*1.33*shrineOpen;});
  ceiling.visible=u>1.50;extras.visible=furniture>.85&&nearest!==13;windows.visible=build>.94&&cut<.1;
  rug.visible=furniture>.8;contacts.forEach(o=>o.visible=furniture>.9);
