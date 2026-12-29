@@ -1878,7 +1878,7 @@ document.getElementById('erDownload').onclick=()=>{const u=URL.createObjectURL(n
 (function(){
  let boot;
  window.efficaseStartScene=()=>boot??=(async()=>{
- try{for(const name of ['three','loader','scene'])await new Promise((resolve,reject)=>{
+ try{for(const name of (window.effLite?['three','scene-mobile']:['three','loader','scene']))await new Promise((resolve,reject)=>{
  const tag=document.createElement('script');tag.onload=resolve;tag.onerror=reject;tag.src='assets/'+name+'.js';document.head.appendChild(tag)});
  return !!window.atelierScene}catch(err){document.body.classList.add('fallback');console.error(err);return false}
  })();
@@ -3767,22 +3767,28 @@ addEventListener('hashchange',render);render();paintCarousel();
   current=null;front.classList.remove('active');back.classList.remove('active');update(Number(stage.dataset.view||0));window.dispatchEvent(new Event('efficase-mode-change'));
  }
  function enable(){
-  if(starting||failed)return;
-  if(!window.efficasePreview){modePreview();return;}
-  starting=true;toggle.disabled=true;toggle.textContent='Loading 3D…';status.textContent='Please wait';
+  if(starting||failed||!window.efficasePreview||document.getElementById('homePage').hidden)return;
+  starting=true;status.textContent='Loading 3D…';
+  // Keep the illustrated preview visible until WebGL is ready.
   setTimeout(async()=>{
    window.efficasePreview=false;
    const ok=await window.efficaseStartScene();
    starting=false;
-   if(!ok){failed=true;modePreview('3D unavailable');return;}
-   document.body.classList.remove('mobile-preview','fallback');document.body.classList.add('ready');surface.hidden=true;
-   toggle.disabled=false;toggle.textContent='Interior preview';status.textContent='Live 3D';
+   if(!ok){failed=true;modePreview('Interior preview');controls.hidden=true;return;}
+   document.body.classList.remove('mobile-preview','fallback');document.body.classList.add('ready');
+   controls.hidden=true;surface.hidden=true;
    window.atelierScene?.refresh();window.dispatchEvent(new Event('efficase-mode-change'));
-  },80);
+  },30);
+ }
+ function schedule3D(){
+  if(document.getElementById('homePage').hidden||failed||starting)return;
+  if(window.atelierScene){window.efficasePreview=false;document.body.classList.remove('mobile-preview','fallback');document.body.classList.add('ready');controls.hidden=true;surface.hidden=true;window.atelierScene.refresh();window.dispatchEvent(new Event('efficase-mode-change'));return;}
+  if('requestIdleCallback' in window)requestIdleCallback(enable,{timeout:800});else setTimeout(enable,120);
  }
  toggle.addEventListener('click',enable);
-
- window.addEventListener('atelier-fallback',()=>{failed=true;modePreview('3D unavailable');});
+ window.addEventListener('atelier-fallback',()=>{failed=true;modePreview('Interior preview');controls.hidden=true;});
+ window.addEventListener('efficase-page-change',e=>{if(e.detail==='home')schedule3D();});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule3D,{once:true});else schedule3D();
  modePreview();
 })();
 </script><script>
@@ -9026,5 +9032,15 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:1050px){#products .collection-detail :is(.wr-type-grid,.wr-variant-grid,.tv-type-grid,.collection-model-grid){grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px}}
 @media(max-width:700px){#products .collection-detail :is(.wr-type-grid,.wr-variant-grid,.tv-type-grid,.collection-model-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}}
 @media(max-width:350px){#products .collection-detail :is(.wr-type-grid,.wr-variant-grid,.tv-type-grid,.collection-model-grid){grid-template-columns:1fr;gap:30px}}
+</style><style id="mobile-live-hero">
+@media(max-width:1050px),(pointer:coarse),(any-pointer:coarse) and (max-width:1400px){
+ #stage #canvasHost{position:relative;inset:auto;grid-row:2;grid-column:1;width:100%;height:100%;min-width:0;min-height:0;pointer-events:none}
+ #stage #canvasHost canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+ .ready #stage #canvasHost{visibility:visible}
+ #mobileSceneControls[hidden]{display:none!important}
+}
+@media(max-height:540px) and (orientation:landscape) and (pointer:coarse){
+ #stage #canvasHost{grid-area:2/1}
+}
 </style></body>
 </html>
