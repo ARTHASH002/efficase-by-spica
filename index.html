@@ -1913,7 +1913,7 @@ document.getElementById('erDownload').onclick=()=>{const u=URL.createObjectURL(n
 (function(){
  let boot;
  window.efficaseStartScene=()=>boot??=(async()=>{
- try{for(const name of (window.effLite?['three','scene-mobile']:['three','loader','scene']))await new Promise((resolve,reject)=>{
+ try{for(const name of (window.effLite?['three','loader','scene-mobile']:['three','loader','scene']))await new Promise((resolve,reject)=>{
  const tag=document.createElement('script');tag.onload=resolve;tag.onerror=reject;tag.src='assets/'+name+'.js?v=2';document.head.appendChild(tag)});
  return !!window.atelierScene}catch(err){document.body.classList.add('fallback');console.error(err);return false}
  })();

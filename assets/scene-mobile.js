@@ -275,14 +275,22 @@ product('diningChairs',-3.95,-1.36,0,g=>{
  }
 });
 // Independent prayer corner, moved along the left wall toward the foyer so no dining chair sits in front.
-const poojaShutters=[];
+let poojaLight=null,poojaLightMaterial=null;
 product('pooja',-5.71,.86,Math.PI/2,g=>{
  // Teak-toned shrine with carved ivory lattice doors and brass hardware.
  const teakMap=grain('#80502e','#c69361','#49301e');
  const teak=mat('#ffffff',.52,.02,teakMap);
  const carvedIvory=mat('#dfcbb0',.55,.02);
  box(g,0,1.42,-.20,1.76,2.76,.14,teak);
- cabinet(g,0,.40,.08,1.68,.68,.55,4,teak,M.brass);
+ // Ivory drawer fronts sit in a dark teak cabinet frame.
+ box(g,0,.39,.08,1.68,.68,.55,teak);
+ const drawerIvory=mat('#e8dfd1',.45,.02);
+ for(const y of [.25,.49])for(const x of [-.40,.40]){
+  box(g,x,y,.37,.77,.225,.035,drawerIvory);
+  sphere(g,x,y,.398,.022,.022,.014,M.brass);
+ }
+ box(g,0,.075,.08,1.68,.055,.57,teak);
+ box(g,0,.72,.08,1.76,.08,.60,teak);
  box(g,0,.77,.10,1.76,.06,.62,M.quartz);
  box(g,0,1.75,-.105,1.45,1.90,.05,carvedIvory);
  // Full-depth teak jambs frame the shrine.
@@ -293,36 +301,20 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
  // Stepped top evokes a mandap while retaining a clean modern profile.
  box(g,0,2.70,.08,1.78,.11,.43,teak);
  box(g,0,2.77,.08,1.60,.035,.38,M.brass);
- box(g,0,2.62,.15,1.50,.015,.12,M.glow);
+ // Dedicated light material starts dark until the shrine enters view.
+ poojaLightMaterial=mat('#42382b',.5,0,null,{emissive:0xffbd68,emissiveIntensity:0});
+ for(const x of [-.49,0,.49])cyl(g,x,2.635,.08,.026,.026,.008,poojaLightMaterial,16);
+ poojaLight=new T.PointLight(0xffd69a,0,3,1.7);poojaLight.position.set(0,2.49,.06);g.add(poojaLight);
  for(const side of [-1,1]){
   rod(g,[side*.48,2.56,.25],[side*.48,2.41,.25],.006,M.brass);
   cyl(g,side*.48,2.37,.25,.045,.075,.07,M.brass,24);
   sphere(g,side*.48,2.325,.25,.018,.018,.018,M.brass);
- }
- // Moving framed shutters with matte inset panels and restrained carved detailing.
- const panel=mat('#d7c7b1',.55,.02),reveal=mat('#967e62',.48,.14);
- for(const side of [-1,1]){
-  const hinge=group(g,side*.75,0,.30);hinge.userData.keepMoving=true;
-  const center=-side*.37, edge=-side*.735;
-  box(hinge,center,1.76,0,.73,1.82,.055,teak);
-  box(hinge,center,1.76,.032,.62,1.68,.018,panel);
-  for(const x of [-side*.075,-side*.665])box(hinge,x,1.76,.044,.012,1.60,.01,reveal);
-  for(const y of [.97,2.55])box(hinge,center,y,.044,.59,.012,.01,reveal);
-  // Short carved flutes add detail without crossing the centre opening.
-  for(let k=0;k<7;k++)box(hinge,-side*(.16+k*.07),1.76,.045,.008,1.36,.009,reveal);
-  box(hinge,edge+side*.085,1.48,.06,.025,.24,.035,M.brass);
-  poojaShutters.push({hinge,side});
  }
  // Ivory frame, inset shelf and warm-lit prayer niche.
  box(g,0,2.57,.19,1.42,.09,.08,carvedIvory);
  for(const x of [-.72,.72])box(g,x,1.76,.20,.055,1.69,.08,carvedIvory);
  // Compact prayer mat occupies the clear floor in front of the shrine, distinctly outside dining seating.
  rounded(g,0,.018,.93,1.12,.025,.90,.006,mat('#a89577',.96,0,fabricTex));
- // A small stylised gold figure provides a focal point in the mobile scene.
- const idol=group(g,0,.91,.10);
- sphere(idol,0,.19,0,.12,.16,.08,M.brass);
- sphere(idol,0,.39,.01,.085,.09,.065,M.brass);
- cyl(idol,0,.08,0,.21,.23,.08,M.brass,20);
  // A simple raised plinth and two diyas frame the central idol.
  box(g,0,.83,.10,1.05,.05,.46,M.quartz);
  cyl(g,0,.92,.08,.21,.23,.11,M.brass);
@@ -1022,6 +1014,20 @@ if(window.GLTFLoader&&!mobileGL){
   const decor=group(model,-.75,.47,1.95);decor.add(o);
  });
 }
+// Load the same Ganesha statue used by the desktop scene when it is available.
+if(window.GLTFLoader){
+ const loader=new window.GLTFLoader();
+ loader.load('assets/pooja-ganesha.glb',gltf=>{
+  const idol=gltf.scene,gold=new T.MeshStandardMaterial({color:'#d4a63f',metalness:.8,roughness:.32});
+  idol.traverse(c=>{if(c.isMesh){c.material=gold;c.castShadow=true;c.receiveShadow=true;}});
+  const parent=productGroups.find(p=>p.id==='pooja').g;
+  let bounds=new T.Box3().setFromObject(idol),size=bounds.getSize(new T.Vector3());
+  idol.scale.setScalar(.70/Math.max(size.y,.001));idol.updateMatrixWorld(true);
+  bounds.setFromObject(idol);const center=bounds.getCenter(new T.Vector3());
+  idol.position.x-=center.x;idol.position.y+=1.0-bounds.min.y;idol.position.z+=.08-center.z;
+  parent.add(idol);renderer.shadowMap.needsUpdate=true;request();
+ },undefined,err=>console.warn('Unable to load shrine figure',err));
+}
 const views=[
  {title:'Residential architecture',room:'Architecture',desc:'A modern residence begins as an architectural line drawing.',pos:[7.0,7.0,20],look:[0,2.8,0]},
  {title:'Building comes to life',room:'Architecture',desc:'The architectural drawing becomes a dimensional residential building.',pos:[6.0,6.5,18.5],look:[0,2.8,0]},
@@ -1138,8 +1144,9 @@ function paint(now){
  productGroups.forEach(({id,g})=>{if(hidden.includes(id)||(id==='diningChairs'&&hidden.includes('dining'))||(id==='studyChair'&&hidden.includes('study')))g.visible=false;});
  entrance.visible=build>.05;entrance.scale.y=Math.max(.001,build);
  entryHinge.rotation.y=Math.PI*.50*ease((raw-3.08)/.55)*(1-ease((raw-3.72)/.25));
- const shrineOpen=ease((raw-7.4)/.75)*(1-ease((raw-8.55)/.70));
- poojaShutters.forEach(({hinge,side})=>{hinge.rotation.y=side*1.33*shrineOpen;});
+ const shrineOpen=ease((raw-7.45)/.55)*(1-ease((raw-8.7)/.65));
+ if(poojaLight)poojaLight.intensity=3.2*shrineOpen;
+ if(poojaLightMaterial){poojaLightMaterial.emissiveIntensity=1.8*shrineOpen;poojaLightMaterial.color.set(shrineOpen>.1?'#f7dca8':'#42382b');}
  ceiling.visible=u>1.50;extras.visible=furniture>.85&&nearest!==13;windows.visible=build>.94&&cut<.1;
  rug.visible=furniture>.8;contacts.forEach(o=>o.visible=furniture>.9);
  plan.visible=raw>=1.15&&u<.82;ink.opacity=ease((raw-1.15)/.75)*(1-ease((u-.38)/.44));
