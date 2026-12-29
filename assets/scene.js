@@ -297,10 +297,29 @@ product('divider',-3.55,.10,0,g=>{
  const bowl=new T.Mesh(new T.LatheGeometry([[0,0],[.043,0],[.079,.023],[.103,.064],[.095,.064],[.07,.035],[.03,.018],[0,.018]].map(([r,h])=>new T.Vector2(r,h)),32),M.brass);bowl.position.set(.36,1.965,.01);bowl.castShadow=true;g.add(bowl);
 });
 product('dining',-3.95,-1.36,0,g=>{
- cyl(g,0,.37,0,.33,.47,.70,M.walnut);
- let top=cyl(g,0,.76,0,1,1,.085,M.quartz,40);top.scale.set(1.12,1,.68);
- cyl(g,0,.86,0,.11,.15,.14,M.ceramic);
- rod(g,[0,2.82,0],[0,2.15,0],.012,M.bronze);cyl(g,0,2.11,0,.38,.43,.11,M.brass);cyl(g,0,2.045,0,.35,.35,.02,M.glow);
+ // Rectangular stone dining table and coordinated timber supports.
+ const diningWood=mat('#665044',.42,.035),edge=mat('#a98a65',.36,.52);
+ rounded(g,0,.76,0,2.18,.09,1.06,.025,M.quartz);
+ for(const x of [-.78,.78]){
+  box(g,x,.38,0,.16,.70,.66,diningWood);
+  box(g,x,.075,0,.32,.045,.69,diningWood);
+ }
+ // Centrepiece and softly lit pendant.
+ cyl(g,0,.87,0,.10,.13,.18,M.ceramic,20);
+ for(const x of [-.045,0,.045])sphere(g,x,1.02,.015,.05,.07,.04,M.green);
+ rod(g,[0,2.82,0],[0,2.15,0],.012,M.bronze);
+ cyl(g,0,2.11,0,.38,.43,.11,M.brass);cyl(g,0,2.045,0,.35,.35,.02,M.glow);
+ // Framed original landscape artwork on the adjacent dining wall.
+ const art=canvasTex(512,320,(c,w,h)=>{
+  c.fillStyle='#e6dccc';c.fillRect(0,0,w,h);
+  c.fillStyle='#b8a998';c.fillRect(0,0,w,h*.46);
+  c.fillStyle='#9b9b8b';c.beginPath();c.moveTo(0,h*.50);c.quadraticCurveTo(w*.23,h*.30,w*.48,h*.54);c.quadraticCurveTo(w*.72,h*.36,w,h*.49);c.lineTo(w,h*.72);c.lineTo(0,h*.72);c.fill();
+  c.fillStyle='#786c5e';c.beginPath();c.moveTo(0,h*.66);c.quadraticCurveTo(w*.27,h*.53,w*.53,h*.70);c.quadraticCurveTo(w*.78,h*.58,w,h*.68);c.lineTo(w,h);c.lineTo(0,h);c.fill();
+ });
+ const artMat=new T.MeshBasicMaterial({map:art,side:T.DoubleSide});
+ const frame=group(g,-1.92,1.85,-.18,Math.PI/2);
+ box(frame,0,0,0,1.20,.88,.04,diningWood);
+ const picture=new T.Mesh(new T.PlaneGeometry(1.10,.78),artMat);picture.position.z=.026;frame.add(picture);
 });
 // Seating is staging furniture, grouped independently for replacement.
 product('diningChairs',-3.95,-1.36,0,g=>{
@@ -1074,7 +1093,7 @@ const views=[
  {title:'Foyer storage',room:'Foyer',desc:'A smoked-taupe shoe cabinet with an ivory and deep-green fluted feature.',pos:[-2.1,1.55,3.4],look:[-5.55,1.35,3.4],via:[[entryX,1.65,6.35],[entryX,1.65,4.05]]},
  {title:'TV unit',room:'Living',desc:'A charcoal media wall with fluted panels, brass reveals and floating cabinetry.',pos:[-.65,1.75,4.15],look:[-.65,1.40,.24],via:[[-3.25,1.85,4.3]]},
  {title:'Living divider',room:'Living',desc:'An open walnut and champagne partition with vertical fins, illuminated display shelves and concealed storage, separating living and dining without blocking the passage.',pos:[-2.72,1.72,3.45],look:[-3.55,1.40,.10],via:[[-2.65,1.75,3.70]]},
- {title:'Dining table',room:'Dining',desc:'A sculptural stone table, upholstered seating and warm pendant lighting.',pos:[-3.92,1.85,2.15],look:[-3.95,1.22,-1.56],via:[[-3.55,1.75,1.25]]},
+ {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-2.38,2.05,1.22],look:[-3.95,.95,-1.36],via:[[-2.72,1.90,1.40]]},
  {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-2.05,1.65,.86],look:[-5.65,1.36,.86],via:[[-3.48,1.65,.50]]},
  {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with a taupe drawer base.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
  {title:'Modular kitchen',room:'Kitchen',desc:'Light sage-green base shutters, white upper cabinetry and subtle white accents.',pos:[-3.42,1.6,-.15],look:[-3.42,1.35,-4.54]},
