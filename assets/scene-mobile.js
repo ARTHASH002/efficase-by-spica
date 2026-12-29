@@ -66,7 +66,7 @@ function assignPBR(material,name,uvRepeat=1,verticalGrain=false){
 assignPBR(M.cloth,'rough_linen',2);assignPBR(M.taupe,'rough_linen',2);assignPBR(M.sage,'rough_linen',2);
 // Independent stone colours and vein patterns for each product surface.
 const featureSlab=mat('#ffffff',.45,.03,stone('#a69d93','#655f5b'));
-const coffeeStone=mat('#ffffff',.45,.02,stone('#7c8278','#d3d0bf'));
+const coffeeStone=mat('#ffffff',.45,.02,stone('#d3c2ad','#aa947e'));
 const deskSurface=mat('#ffffff',.52,.02,stone('#c3b6a8','#887c73'));
 // Window-shaped studio illumination for soft, material-aware reflections.
 const env=canvasTex(512,256,(c,w,h)=>{
@@ -265,7 +265,7 @@ product('livingTable',-.9,1.95,0,g=>{
  cyl(g,.19,.57,0,.10,.12,.18,M.ceramic);sphere(g,.19,.68,0,.085,.04,.085,M.green);
 });
 // Open architectural room divider: walnut fins, champagne framing and lit display shelves.
-const dividerWalnut=mat('#59473b',.42,.04),dividerChampagne=mat('#a98a65',.36,.50),dividerGraphite=mat('#302e2b',.46,.03),dividerIvory=mat('#e2d8ca',.42,.02);
+const dividerWalnut=mat('#765b49',.42,.04),dividerChampagne=mat('#b99b76',.36,.50),dividerGraphite=mat('#59473b',.46,.03),dividerIvory=mat('#e2d8ca',.42,.02);
 product('divider',-3.55,.10,0,g=>{
  // A 1.30 m-wide screen defines the dining edge without closing the circulation route.
  for(const x of [-.63,.63])box(g,x,1.425,0,.050,2.78,.25,dividerGraphite);
@@ -298,7 +298,8 @@ product('divider',-3.55,.10,0,g=>{
 product('dining',-3.95,-1.36,0,g=>{
  // Rectangular stone dining table and coordinated timber supports.
  const diningWood=mat('#665044',.42,.035),edge=mat('#a98a65',.36,.52);
- rounded(g,0,.76,0,2.18,.09,1.06,.025,M.quartz);
+ const diningStone=mat('#ffffff',.45,.02,stone('#d9c9b5','#b6a08b'));
+ rounded(g,0,.76,0,2.18,.09,1.06,.025,diningStone);
  for(const x of [-.78,.78]){
   box(g,x,.38,0,.16,.70,.66,diningWood);
   box(g,x,.075,0,.32,.045,.69,diningWood);
