@@ -265,7 +265,7 @@ product('livingTable',-.9,1.95,0,g=>{
  cyl(g,.19,.57,0,.10,.12,.18,M.ceramic);sphere(g,.19,.68,0,.085,.04,.085,M.green);
 });
 // Open architectural room divider: walnut fins, champagne framing and lit display shelves.
-const dividerWalnut=mat('#776457',.35,.045),dividerChampagne=mat('#ad9073',.26,.65),dividerGraphite=mat('#494540',.38,.10);
+const dividerWalnut=mat('#59473b',.42,.04),dividerChampagne=mat('#a98a65',.36,.50),dividerGraphite=mat('#302e2b',.46,.03),dividerIvory=mat('#e2d8ca',.42,.02);
 product('divider',-3.55,.10,0,g=>{
  // A 1.30 m-wide screen defines the dining edge without closing the circulation route.
  for(const x of [-.63,.63])box(g,x,1.425,0,.050,2.78,.25,dividerGraphite);
@@ -273,7 +273,7 @@ product('divider',-3.55,.10,0,g=>{
  // Full-height slats with contrasting champagne edge details, physically open between fins.
  for(let i=0;i<5;i++){
   const x=-.53+i*.112;
-  let slat=box(g,x,1.425,0,.060,2.68,.17,dividerWalnut);slat.rotation.y=.20;
+  let slat=box(g,x,1.425,0,.060,2.68,.17,dividerGraphite);slat.rotation.y=.20;
   box(g,x,1.425,.092,.010,2.68,.008,dividerChampagne);
  }
  // Slim dividing upright, visually separated from the slats.
@@ -287,7 +287,7 @@ product('divider',-3.55,.10,0,g=>{
  // Shelves have a restrained bronze display frame and shadow-gap backing.
  for(const y of [.85,1.58,2.35])box(g,.60,y,.10,.014,.70,.022,dividerChampagne);
  box(g,cx,.27,0,shelfW,.37,.235,dividerGraphite);
- box(g,cx,.27,.125,shelfW-.020,.348,.020,dividerWalnut);
+ box(g,cx,.27,.125,shelfW-.020,.348,.020,dividerIvory);
  box(g,cx,.405,.139,.19,.012,.015,dividerChampagne);
  // Ceramic vase, sculptural bowl and a small stack of decor books add scale.
  const vaseProfile=[[0,0],[.048,0],[.072,.04],[.081,.10],[.060,.19],[.037,.23],[.035,.25],[.025,.25],[.026,.22],[.033,.19]];
@@ -1105,8 +1105,8 @@ const views=[
  {title:'Building structure',room:'Architecture',desc:'The slab, walls and architectural openings rise from the plan.',pos:[13,12,16],look:[0,.6,0]},
  {title:'Foyer storage',room:'Foyer',desc:'A smoked-taupe shoe cabinet with an ivory and deep-green fluted feature.',pos:[-2.1,1.55,3.4],look:[-5.55,1.35,3.4],via:[[entryX,1.65,6.35],[entryX,1.65,4.05]]},
  {title:'TV unit',room:'Living',desc:'A charcoal media wall with fluted panels, brass reveals and floating cabinetry.',pos:[-.65,1.75,4.15],look:[-.65,1.40,.24],via:[[-3.25,1.85,4.3]]},
- {title:'Living divider',room:'Living',desc:'An open walnut and champagne partition with vertical fins, illuminated display shelves and concealed storage, separating living and dining without blocking the passage.',pos:[-2.72,1.72,3.45],look:[-3.55,1.40,.10],via:[[-2.65,1.75,3.70]]},
- {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-2.38,2.05,1.22],look:[-3.95,.95,-1.36],via:[[-2.72,1.90,1.40]]},
+ {title:'Living divider',room:'Living',desc:'An open charcoal and walnut partition with champagne details and illuminated display shelves.',pos:[-2.72,1.72,3.45],look:[-3.55,1.40,.10],via:[[-2.65,1.75,3.70]]},
+ {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-1.35,2.20,.50],look:[-3.95,.82,-1.36],via:[[-2.05,2.08,1.05]]},
  {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-2.05,1.65,.86],look:[-5.65,1.36,.86],via:[[-3.48,1.65,.50]]},
  {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with a taupe drawer base.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
  {title:'Modular kitchen',room:'Kitchen',desc:'Light sage-green base shutters, white upper cabinetry and subtle white accents.',pos:[-3.42,1.6,-.15],look:[-3.42,1.35,-4.54]},
