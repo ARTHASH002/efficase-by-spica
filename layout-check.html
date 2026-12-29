@@ -1,0 +1,14 @@
+<!doctype html><meta name="robots" content="noindex"><title>Responsive check</title><style>body{margin:0;font:14px monospace}iframe{border:0;transform-origin:top left}pre{white-space:pre-wrap}</style><pre id="log"></pre><iframe src="./index.html?check=014a2de"></iframe><script>
+const f=document.querySelector('iframe'),log=document.querySelector('pre'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+f.onload=async()=>{const w=f.contentWindow,d=w.document,s=d.querySelector('#stage'),box=e=>e.getBoundingClientRect(),seen=e=>!!e.getClientRects().length;
+for(const [width,height] of [[375,667],[390,844],[430,750],[844,390],[768,1024],[1024,768],[820,1180]]){
+f.width=width;f.height=height;f.style.transform='scale('+Math.min(1,630/height)+')';let errors=[];
+for(const n of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]){
+w.scrollTo({top:Math.round((d.querySelector('#walkthrough').offsetHeight-height)*n/17),behavior:'instant'});await wait(145);
+let ui=box(s.querySelector('.stage-ui')), pic=box(s.querySelector('.fallback-plan').getClientRects().length?s.querySelector('.fallback-plan'):s.querySelector('#mobilePreviewSurface'));
+if(Math.abs(box(s).top)>2||ui.bottom>height||pic.height<80||pic.top<57||s.dataset.view!=n||d.documentElement.scrollWidth>width||[...d.querySelectorAll('.controls,.blue-pause,[data-ward-auto],#mobileSceneControls,#cadPause,#journalMotion')].some(seen))errors.push([n,box(s).top,ui.bottom,pic.height,pic.top,s.dataset.view,d.documentElement.scrollWidth].join('/'));
+}
+log.textContent+=width+'x'+height+' '+(errors.length?errors.length+' failures '+errors.slice(0,2):'OK')+'\n';
+}
+f.width=390;f.height=780;f.style.transform='scale(.8)';w.scrollTo({top:0,behavior:'instant'});log.textContent+='Done';
+}</script>
