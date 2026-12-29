@@ -295,7 +295,7 @@ product('divider',-3.55,.10,0,g=>{
  for(let j=0;j<3;j++)box(g,.32,.51+j*.037,.01,.27-.02*j,.031,.16-.012*j,[M.ivory,M.smoke,M.ash][j]);
  const bowl=new T.Mesh(new T.LatheGeometry([[0,0],[.043,0],[.079,.023],[.103,.064],[.095,.064],[.07,.035],[.03,.018],[0,.018]].map(([r,h])=>new T.Vector2(r,h)),32),M.brass);bowl.position.set(.36,1.965,.01);bowl.castShadow=true;g.add(bowl);
 });
-product('dining',-3.95,-1.36,0,g=>{
+product('dining',-3.95,-.82,0,g=>{
  // Rectangular stone dining table and coordinated timber supports.
  const diningWood=mat('#665044',.42,.035),edge=mat('#a98a65',.36,.52);
  const diningStone=mat('#ffffff',.45,.02,stone('#d9c9b5','#b6a08b'));
@@ -317,12 +317,12 @@ product('dining',-3.95,-1.36,0,g=>{
   c.fillStyle='#786c5e';c.beginPath();c.moveTo(0,h*.66);c.quadraticCurveTo(w*.27,h*.53,w*.53,h*.70);c.quadraticCurveTo(w*.78,h*.58,w,h*.68);c.lineTo(w,h);c.lineTo(0,h);c.fill();
  });
  const artMat=new T.MeshBasicMaterial({map:art,side:T.DoubleSide});
- const frame=group(g,-1.92,1.85,-.18,Math.PI/2);
+ const frame=group(g,-1.92,1.85,-.72,Math.PI/2);
  box(frame,0,0,0,1.20,.88,.04,diningWood);
  const picture=new T.Mesh(new T.PlaneGeometry(1.10,.78),artMat);picture.position.z=.026;frame.add(picture);
 });
 // Seating is staging furniture, grouped independently for replacement.
-product('diningChairs',-3.95,-1.36,0,g=>{
+product('diningChairs',-3.95,-.82,0,g=>{
  for(const x of [-.75,0,.75])for(const z of [-.83,.83]){
   for(const dx of [-.17,.17])for(const dz of [-.15,.15])cyl(g,x+dx,.22,z+dz,.024,.022,.44,M.bronze,10);
   rounded(g,x,.48,z,.46,.13,.45,.05,M.taupe);rounded(g,x,.72,z+Math.sign(z)*.18,.46,.42,.10,.045,M.cloth);
@@ -753,7 +753,7 @@ function rect(x,z,w,d){line(x-w/2,z-d/2,x+w/2,z-d/2);line(x+w/2,z-d/2,x+w/2,z+d/
 rect(0,0,12.4,10.4);
 line(-6,-5,6,-5);line(-6,-5,-6,5);line(6,-5,6,5);
 line(-6,5,entryX-doorWidth/2,5);line(entryX+doorWidth/2,5,6,5);
-for(const [x,z,w,d] of [[1.8,-3.65,.15,2.7],[1.8,.65,.15,1.6],[1.8,4,.15,2],[4.7,.15,2.6,.15],[-.5,-3.75,.15,2.5],[-.65,.1,4.5,.18],[-3.55,.1,1.31,.26],[-5.57,3.4,.6,2.65],[-5.71,.86,.62,1.78],[-4.78,.86,.90,1.12],[-.90,3.45,3.25,1.2],[-.9,1.95,1.5,1.2],[-3.95,-1.36,2.1,1.4],[-4.25,-2.57,2.65,.55],[-3.42,-4.54,4.75,.72],[-2.34,-3.18,1.99,.83],[4.15,-3.49,1.85,2.32],[5.53,2.35,.6,2.2]])rect(x,z,w,d);
+for(const [x,z,w,d] of [[1.8,-3.65,.15,2.7],[1.8,.65,.15,1.6],[1.8,4,.15,2],[4.7,.15,2.6,.15],[-.5,-3.75,.15,2.5],[-.65,.1,4.5,.18],[-3.55,.1,1.31,.26],[-5.57,3.4,.6,2.65],[-5.71,.86,.62,1.78],[-4.78,.86,.90,1.12],[-.90,3.45,3.25,1.2],[-.9,1.95,1.5,1.2],[-3.95,-.82,2.18,1.06],[-4.25,-2.57,2.65,.55],[-3.42,-4.54,4.75,.72],[-2.34,-3.18,1.99,.83],[4.15,-3.49,1.85,2.32],[5.53,2.35,.6,2.2]])rect(x,z,w,d);
 line(-6.2,-5.7,6.2,-5.7);line(-6.8,-5.2,-6.8,5.2);
 for(const x of [-6.2,6.2]){line(x,-5.9,x,-5.3);line(x-.12,-5.82,x+.12,-5.58);}
 for(const z of [-5.2,5.2]){line(-7,-.0+z,-6.4,z);line(-6.92,z-.12,-6.68,z+.12);}
@@ -781,7 +781,7 @@ rect(-.90,3.88,3.02,.22);
 for(const x of [-1.93,-.90,.13])rect(x,3.40,.93,.78);
 for(const x of [-2.25,-1.93])arc(x,3.9,.06,0,Math.PI*2,12);
 arc(-.9,1.95,.70,0,Math.PI*2,40);
-for(const x of [-4.70,-3.95,-3.20])for(const z of [-2.19,-.53]){rect(x,z,.46,.45);line(x-.22,z+Math.sign(z+1.36)*.15,x+.22,z+Math.sign(z+1.36)*.15);}
+for(const x of [-4.70,-3.95,-3.20])for(const z of [-1.65,.01]){rect(x,z,.46,.45);line(x-.22,z+Math.sign(z+.82)*.15,x+.22,z+Math.sign(z+.82)*.15);}
 for(const x of [3.42,4.17,4.92])rect(x,-4.23,.65,.34);
 rect(4.15,-3.42,1.66,1.83);
 for(const x of [3.73,4.57])rect(x,-4.05,.72,.35);
@@ -1125,7 +1125,7 @@ const views=[
  {title:'Foyer storage',room:'Foyer',desc:'A smoked-taupe shoe cabinet with an ivory and deep-green fluted feature.',pos:[-2.1,1.55,3.4],look:[-5.55,1.35,3.4],via:[[entryX,1.65,6.35],[entryX,1.65,4.05]]},
  {title:'TV unit',room:'Living',desc:'A charcoal media wall with fluted panels, brass reveals and floating cabinetry.',pos:[-.65,1.75,4.15],look:[-.65,1.40,.24],via:[[-3.25,1.85,4.3]]},
  {title:'Living divider',room:'Living',desc:'An open charcoal and walnut partition with champagne details and illuminated display shelves.',pos:[-2.72,1.72,3.45],look:[-3.55,1.40,.10],via:[[-2.65,1.75,3.70]]},
- {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-1.35,2.20,.50],look:[-3.95,.82,-1.36],via:[[-2.05,2.08,1.05]]},
+ {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-.90,2.20,1.42],look:[-3.95,.85,-.82],via:[[-1.80,2.08,1.65]]},
  {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-2.05,1.65,.86],look:[-5.65,1.36,.86],via:[[-3.48,1.65,.50]]},
  {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with a taupe drawer base.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
  {title:'Modular kitchen',room:'Kitchen',desc:'Light sage-green base shutters, white upper cabinetry and subtle white accents.',pos:[-3.42,1.6,-.15],look:[-3.42,1.35,-4.54]},
@@ -1139,6 +1139,7 @@ const views=[
 ];
 let aspect=1,paths=[],cameraPositions=[],cameraRotations=[],lastBuild=-1,lastScene=-1,initial=performance.now(),interacted=false,raf=0,progress=0;
 let viewportW=1,viewportH=1;
+let wardrobeActive=-1,wardrobeStart=0;
 const up=V(0,1,0),tmpMat=new T.Matrix4(),q1=new T.Quaternion(),q2=new T.Quaternion(),lookVec=new T.Vector3();
 function quat(pos,look,upv){return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(pos,look,upv));}
 function adjusted(i){
@@ -1202,7 +1203,7 @@ function paint(now){
  const target=V(...views[i].look).lerp(V(...views[j].look),t);
  const roomLightLevel=ease((raw-2.8)/1.1);
  roomAccent.position.set(target.x,Math.max(2.05,target.y+.8),target.z+.65);
- roomAccent.intensity=(nearestRoomIntensity(raw))*roomLightLevel;
+ roomAccent.intensity=(raw>12.3&&raw<14.8?.35:nearestRoomIntensity(raw))*roomLightLevel;
  const a=cameraRotations[i],b=cameraRotations[j];
  camera.position.copy(pos);camera.quaternion.copy(a).slerp(b,t);
  // Keep the initial plan below the large editorial title.
@@ -1240,14 +1241,19 @@ function paint(now){
  entrance.visible=build>.05;entrance.scale.y=Math.max(.001,build);
  entryHinge.rotation.y=Math.PI*.50*ease((raw-3.08)/.55)*(1-ease((raw-3.72)/.25));
  const shrineOpen=ease((raw-7.45)/.55)*(1-ease((raw-8.7)/.65));
- const slideOpen=ease((raw-12.45)/.55)*(1-ease((raw-13.55)/.45));
- const hingeOpen=ease((raw-13.45)/.55)*(1-ease((raw-14.55)/.45));
- if(slidingDoor)slidingDoor.position.x=-.686-.34*slideOpen;
- hingedDoors.forEach(hinge=>{hinge.rotation.y=-.52*hingeOpen;});
- if(slidingLight)slidingLight.intensity=1.6*slideOpen;
- if(hingedLight)hingedLight.intensity=1.6*hingeOpen;
- if(slidingLightMat){slidingLightMat.emissiveIntensity=1.4*slideOpen;slidingLightMat.color.set(slideOpen>.08?'#f4d6a5':'#564b3d');}
- if(hingedLightMat){hingedLightMat.emissiveIntensity=1.4*hingeOpen;hingedLightMat.color.set(hingeOpen>.08?'#f4d6a5':'#564b3d');}
+ // Animate once on arrival even when the visitor stops scrolling.
+ const activeWardrobe=nearest===13||nearest===14?nearest:-1;
+ if(activeWardrobe!==wardrobeActive){wardrobeActive=activeWardrobe;wardrobeStart=now;}
+ const wardrobeProgress=motion.matches?1:ease((now-wardrobeStart)/2200);
+ const slideOpen=activeWardrobe===13?wardrobeProgress:ease((raw-12.45)/.55)*(1-ease((raw-13.5)/.5));
+ const hingeOpen=activeWardrobe===14?wardrobeProgress:ease((raw-13.45)/.55)*(1-ease((raw-14.5)/.5));
+ // Only the rear panel moves, sliding behind the stationary front panel.
+ if(slidingDoor)slidingDoor.position.x=-.686+.66*slideOpen;
+ hingedDoors.forEach(hinge=>{hinge.rotation.y=-.72*hingeOpen;});
+ if(slidingLight)slidingLight.intensity=.42*slideOpen;
+ if(hingedLight)hingedLight.intensity=.42*hingeOpen;
+ if(slidingLightMat){slidingLightMat.emissiveIntensity=.65*slideOpen;slidingLightMat.color.set(slideOpen>.08?'#e5cfaf':'#564b3d');}
+ if(hingedLightMat){hingedLightMat.emissiveIntensity=.65*hingeOpen;hingedLightMat.color.set(hingeOpen>.08?'#e5cfaf':'#564b3d');}
  if(poojaLight)poojaLight.intensity=3.2*shrineOpen;
  if(poojaLightMaterial){poojaLightMaterial.emissiveIntensity=1.8*shrineOpen;poojaLightMaterial.color.set(shrineOpen>.1?'#f7dca8':'#42382b');}
  ceiling.visible=u>1.50;extras.visible=furniture>.85&&nearest!==13;windows.visible=build>.94&&cut<.1;
@@ -1259,6 +1265,7 @@ function paint(now){
  scene.background.copy(paper).lerp(interiorBG,ease((u-.6)/1.3));
  hemi.intensity=lerp(1.25,.62,ease((u-1)/2));sun.intensity=lerp(2.2,2.3,ease((u-1)/2));
  if(raw<2){hemi.intensity=lerp(1.25,.8,real);sun.intensity=lerp(2.2,2.7,real);}
+ if(nearest===13||nearest===14){sun.intensity*=.72;hemi.intensity*=.90;}
  if(u>1.5){
   // Remove only structural walls between the camera and its current focus.
   // Update only the wall transforms needed by raycasting; the renderer updates the scene once.
@@ -1275,7 +1282,7 @@ function paint(now){
   lastScene=active;window.dispatchEvent(new CustomEvent('atelier-view',{detail:{index:active,...views[active]}}));
  }
  window.dispatchEvent(new CustomEvent('atelier-progress',{detail:{progress,u:raw}}));
- if(!motion.matches&&(raw<.45||(!interacted&&intro<1)))request();
+ if(!motion.matches&&(raw<.45||(!interacted&&intro<1)||(wardrobeActive!==-1&&now-wardrobeStart<2250)))request();
 }
 window.atelierScene={
  snapshot(){renderer.render(scene,camera);return renderer.domElement.toDataURL("image/png");},
