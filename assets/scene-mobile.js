@@ -313,17 +313,26 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
  }
 });
 product('crockery',-4.25,-2.57,0,g=>{
- cabinet(g,0,.43,0,2.65,.74,.53,4,M.walnut);box(g,0,.83,.04,2.72,.065,.6,M.stone);
- box(g,0,1.83,-.17,2.66,1.95,.10,M.walnut);
- for(const x of [-1.30,-.43,.43,1.30])box(g,x,1.83,.04,.045,1.95,.46,M.bronze);
- for(const y of [1.18,1.75,2.30,2.78]){box(g,0,y,.04,2.65,.045,.46,M.bronze);if(y<2.7){box(g,0,y+.035,.20,2.5,.012,.035,M.glow);for(const x of [-.92,-.67,-.13,.14,.72,1.0])cyl(g,x,y+.17,.03,.08,.065,.25,M.white,16);}}
- const smokedGlass=mat('#cbd5cb',.15,.18,null,{transparent:true,opacity:.19,depthWrite:false,side:T.DoubleSide});
- for(let i=0;i<3;i++){
-  const x=(i-1)*.87;
-  box(g,x,1.80,.325,.84,1.90,.014,smokedGlass);
-  for(const dx of [-.425,.425])box(g,x+dx,1.80,.34,.018,1.94,.018,M.bronze);
-  for(const y of [.84,2.76])box(g,x,y,.34,.86,.018,.018,M.bronze);
-  box(g,x+.32,1.62,.365,.018,.42,.018,M.brass);
+ // Warm ivory base with a walnut display niche and champagne detailing.
+ const ivory=mat('#e5ddd0',.42,.025),walnut=mat('#79604e',.48,.035);
+ const champagne=mat('#ae9470',.35,.5),glass=mat('#d7d2c8',.18,.08,null,{transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide});
+ const glow=mat('#f5dba9',.5,0,null,{emissive:0xffd18a,emissiveIntensity:1.05});
+ cabinet(g,0,.42,0,2.65,.72,.53,4,ivory,champagne);
+ box(g,0,.81,.02,2.70,.055,.58,walnut);
+ box(g,0,1.80,-.18,2.65,1.94,.10,walnut);
+ for(const x of [-1.30,1.30])box(g,x,1.80,.03,.05,1.94,.46,ivory);
+ box(g,0,2.77,.03,2.65,.055,.46,ivory);
+ for(const y of [1.13,1.67,2.21]){
+  box(g,0,y,.03,2.55,.04,.43,walnut);
+  box(g,0,y+.032,.18,2.45,.012,.026,glow);
+  for(const x of [-.95,-.73,-.12,.12,.74,.96])cyl(g,x,y+.13,.02,.07,.06,.19,M.white,16);
+ }
+ for(let i=0;i<2;i++){
+  const x=(i-.5)*1.28;
+  box(g,x,1.79,.30,1.24,1.87,.012,glass);
+  for(const dx of [-.625,.625])box(g,x+dx,1.79,.315,.016,1.90,.02,champagne);
+  for(const y of [.85,2.73])box(g,x,y,.315,1.26,.018,.02,champagne);
+  box(g,x+(i?-.51:.51),1.62,.345,.017,.34,.018,champagne);
  }
 });
 const kitchenGreen=mat('#b0c1a3',.36,.20);
@@ -469,17 +478,18 @@ function fittedMirror(g,x,y,z,w,h,r,metal){
 }
 
 product('bed',4.15,-3.49,0,g=>{
- // Low-profile cot with soft mattress, layered bedding and a panelled headboard.
+ // Warm sand upholstery with a complementary linen throw.
+ const cotSand=mat('#c9b69f',.92,0,linenDoorTexture),cotThrow=mat('#a58d77',.95,0,linenDoorTexture);
  rounded(g,0,.26,.05,1.92,.32,2.35,.07,M.ash);
  rounded(g,0,.46,.07,1.87,.19,2.28,.075,bedIvory);
- rounded(g,0,1.00,-1.12,2.12,1.35,.15,.06,bedTaupe);
- for(let i=-1;i<=1;i++)rounded(g,i*.65,1.02,-1.02,.62,1.23,.08,.045,bedTaupe);
+ rounded(g,0,1.00,-1.12,2.12,1.35,.15,.06,cotSand);
+ for(let i=-1;i<=1;i++)rounded(g,i*.65,1.02,-1.02,.62,1.23,.08,.045,cotSand);
  for(const x of [-.47,.47]){
   rounded(g,x,.78,-.75,.79,.19,.45,.06,bedIvory);
-  rounded(g,x,.77,-.72,.68,.11,.34,.04,bedTaupe);
+  rounded(g,x,.77,-.72,.68,.11,.34,.04,cotSand);
  }
  rounded(g,0,.62,.35,1.82,.11,1.42,.045,bedIvory);
- rounded(g,0,.69,.68,1.82,.075,.60,.035,bedThrow);
+ rounded(g,0,.69,.68,1.82,.075,.60,.035,cotThrow);
  for(const z of [.48,.68,.88])box(g,0,.734,z,1.76,.006,.008,bedIvory);
  for(const x of [-1.28,1.28]){
   cabinet(g,x,.31,-.85,.54,.48,.49,2,M.ash,M.bronze);
@@ -963,7 +973,7 @@ if(window.GLTFLoader&&!mobileGL){
   const parent=productGroups.find(p=>p.id==='bed').g;
   normalizeStaging(obj,2.30,'z');
   obj.traverse(o=>{const old=o.material&&o.material.map;if(!old||!old.image)return;const c=document.createElement('canvas');c.width=old.image.width;c.height=old.image.height;const x=c.getContext('2d');x.drawImage(old.image,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
-   for(let i=0;i<p.length;i+=4){const hi=Math.max(p[i],p[i+1],p[i+2]),lo=Math.min(p[i],p[i+1],p[i+2]),l=(hi+lo)/2;if(hi-lo<32&&l>45&&l<195){const k=l/140;p[i]=Math.min(255,32*k);p[i+1]=Math.min(255,44*k);p[i+2]=Math.min(255,76*k);}}
+   for(let i=0;i<p.length;i+=4){const hi=Math.max(p[i],p[i+1],p[i+2]),lo=Math.min(p[i],p[i+1],p[i+2]),l=(hi+lo)/2;if(hi-lo<32&&l>45&&l<195){const k=l/140;p[i]=Math.min(255,190*k);p[i+1]=Math.min(255,166*k);p[i+2]=Math.min(255,143*k);}}
    x.putImageData(d,0,0);const t=old.clone();t.source=new T.CanvasTexture(c).source;t.needsUpdate=true;o.material=o.material.clone();o.material.map=t;});
   parent.clear();parent.add(obj);
   for(const x of [-1.28,1.28]){
@@ -990,7 +1000,7 @@ const views=[
  {title:'Living divider',room:'Living',desc:'An open walnut and champagne partition with vertical fins, illuminated display shelves and concealed storage, separating living and dining without blocking the passage.',pos:[-2.72,1.72,3.45],look:[-3.55,1.40,.10],via:[[-2.65,1.75,3.70]]},
  {title:'Dining table',room:'Dining',desc:'A sculptural stone table, upholstered seating and warm pendant lighting.',pos:[-3.92,1.85,2.15],look:[-3.95,1.22,-1.56],via:[[-3.55,1.75,1.25]]},
  {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-2.05,1.65,.86],look:[-5.65,1.36,.86],via:[[-3.48,1.65,.50]]},
- {title:'Crockery unit',room:'Dining',desc:'Mocha storage with closed bronze-framed glass shutters and lit display shelves.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
+ {title:'Crockery unit',room:'Dining',desc:'Warm ivory cabinetry with a walnut display, glass shutters and soft shelf lighting.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
  {title:'Modular kitchen',room:'Kitchen',desc:'Light sage-green base shutters, white upper cabinetry and subtle white accents.',pos:[-3.42,1.6,-.15],look:[-3.42,1.35,-4.54]},
  {title:'Kitchen island',room:'Kitchen',desc:'A white stone waterfall island with light sage-green shutters and brushed brass fittings.',pos:[-2.34,1.72,-.25],look:[-2.34,.95,-3.18]},
  {title:'Study table & library rack',room:'Workspace',desc:'A warm taupe and graphite study with champagne hardware, edge-pull drawers and an illuminated library rack.',pos:[1.25,1.62,-.83],look:[.65,1.40,-4.48],via:[[.65,1.7,-1.65]]},
