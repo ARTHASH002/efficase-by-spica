@@ -1610,8 +1610,8 @@ timer=setTimeout(finish,3500);
 <section class="configure-section" id="customise" aria-labelledby="customiseTitle">
  <div class="configure-heading"><h2 id="customiseTitle">Design <em>studio.</em></h2><p>Explore the product in 360°, select finishes and view the technical details.</p></div>
  <div class="configure-options">
- <article><span>BEDROOM / LINEA</span><h3>Hinged wardrobe + loft</h3><button class="text-link" type="button" data-configure="linea">Open wardrobe configurator</button></article>
- <article><span>LIVING / VELA</span><h3>Modular TV unit</h3><button class="text-link" type="button" data-configure="vela">Open TV unit configurator</button></article>
+ <article><span>BEDROOM / LINEA</span><h3>Hinged wardrobe + loft</h3><a class="text-link" href="#products/wardrobes/hinged">Explore hinged wardrobes</a></article>
+ <article><span>LIVING / VELA</span><h3>Modular TV unit</h3><a class="text-link" href="#products/tv-units">Explore TV units</a></article>
  </div>
 </section>
 <section class="feature-section wardrobe-showcase" id="approach">
@@ -4184,8 +4184,22 @@ body.on-gallery #shortBar.has{display:flex}#shortBar button{border:0!important;b
   $('egFeatureCount').textContent=String(featuredIndex+1).padStart(2,'0')+' / '+String(featured.length).padStart(2,'0');
   if(!reduce.matches&&img.animate)img.animate([{opacity:.65,transform:'scale(1.025)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'ease-out'});
  }
- function moveFeature(n){featuredIndex=(featuredIndex+n+featured.length)%featured.length;showFeature();}
- $('egFeaturePrev').onclick=()=>moveFeature(-1);$('egFeatureNext').onclick=()=>moveFeature(1);
+ function moveFeature(n){if(!featured.length)return;featuredIndex=(featuredIndex+n+featured.length)%featured.length;showFeature();}
+ // Rotate only while the gallery and its featured panel are visible.
+ const featurePanel=$('egFeatureImage').closest('.eg-feature'),galleryPage=$('galleryPage');
+ let featureVisible=false,featureTimer=null;
+ $('egFeatureCount').setAttribute('aria-live','off');
+ function canRotateFeature(){return featured.length>1&&galleryPage&&!galleryPage.hidden&&featureVisible&&!document.hidden&&!viewer.open&&!reduce.matches&&(!matchMedia('(hover: hover)').matches||(!featurePanel.matches(':hover')&&!featurePanel.contains(document.activeElement)));}
+ function resetFeatureTimer(){clearInterval(featureTimer);featureTimer=setInterval(()=>{if(canRotateFeature())moveFeature(1)},3000);}
+ if(featurePanel){
+  if('IntersectionObserver' in window){new IntersectionObserver(entries=>{featureVisible=entries.some(e=>e.isIntersecting);},{threshold:.15}).observe(featurePanel);}else featureVisible=true;
+  featurePanel.addEventListener('pointerleave',resetFeatureTimer);
+  featurePanel.addEventListener('focusout',resetFeatureTimer);
+  resetFeatureTimer();
+ }
+ document.addEventListener('visibilitychange',resetFeatureTimer);
+ $('egFeaturePrev').onclick=()=>{moveFeature(-1);resetFeatureTimer()};
+ $('egFeatureNext').onclick=()=>{moveFeature(1);resetFeatureTimer()};
  $('egFeatureOpen').onclick=()=>{const d=featured[featuredIndex];if(!d)return;const item=kinds(d)[0];openViewer(item,$('egFeatureOpen'));};
  function paintCats(){
   if(!cats.children.length){

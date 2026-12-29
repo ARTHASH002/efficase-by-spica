@@ -188,6 +188,10 @@ const entrance=group(model);
 // The entry is in the foyer lane, completely outside the sofa footprint.
 for(const x of [entryX-doorWidth/2-.045,entryX+doorWidth/2+.045])box(entrance,x,1.20,entryZ,.075,2.4,.12,M.bronze);
 box(entrance,entryX,2.42,entryZ,doorWidth+.16,.08,.12,M.bronze);
+// Fixed timber transom fills the space above the entrance frame.
+box(entrance,entryX,2.64,entryZ,doorWidth+.16,.36,.12,M.walnut);
+box(entrance,entryX,2.64,entryZ+.067,doorWidth+.07,.30,.014,M.greige);
+box(entrance,entryX,2.82,entryZ,doorWidth+.16,.045,.12,M.bronze);
 const entryHinge=group(entrance,entryX-doorWidth/2,0,entryZ);
 box(entryHinge,doorWidth/2,1.20,0,doorWidth,2.38,.075,M.walnut);
 box(entryHinge,doorWidth/2,1.20,.043,doorWidth-.10,2.23,.012,M.greige);
@@ -214,6 +218,15 @@ product('tv',-.65,.24,0,g=>{
  for(const y of [.26,2.78])box(g,0,y,.116,3.23,.018,.018,M.brass);
  box(g,0,.23,.13,3.08,.014,.025,M.glow);
  for(let x of [-1.94,1.94])box(g,x,1.43,.095,.015,2.65,.022,M.brass);
+ // A softly feathered halo sits behind the screen, above the wall panel.
+ const tvHaloTexture=canvasTex(512,320,(c,w,h)=>{
+  c.clearRect(0,0,w,h);const grad=c.createRadialGradient(w/2,h/2,w*.10,w/2,h/2,w*.50);
+  grad.addColorStop(0,'rgba(255,214,150,.42)');grad.addColorStop(.62,'rgba(255,205,133,.28)');grad.addColorStop(1,'rgba(255,205,133,0)');
+  c.fillStyle=grad;c.fillRect(0,0,w,h);
+ });
+ const tvHaloMaterial=new T.MeshBasicMaterial({map:tvHaloTexture,transparent:true,opacity:.75,depthWrite:false,side:T.DoubleSide});
+ const tvHalo=new T.Mesh(new T.PlaneGeometry(3.34,2.08),tvHaloMaterial);
+ tvHalo.position.set(0,1.72,.123);g.add(tvHalo);
  box(g,0,1.72,.15,2.65,1.48,.10,M.bronze);box(g,0,1.72,.211,2.60,1.43,.035,M.screen);
  box(g,0,1.02,.237,.32,.01,.012,M.black);
  cabinet(g,0,.48,.29,3.9,.37,.54,4,M.charcoal);box(g,0,.70,.3,4.0,.07,.63,M.quartz);box(g,0,.28,.3,3.7,.02,.4,M.glow);
@@ -867,6 +880,8 @@ for(let i=0;i<9;i++)box(towerSolid,-5.45+i*.09,1.48,4.82,.026,2.60,.12,towerWood
 box(towerSolid,entryX,1.20,4.97,doorWidth,2.38,.11,towerWood);
  for(const xx of [entryX-doorWidth/2-.045,entryX+doorWidth/2+.045])box(towerSolid,xx,1.20,5.02,.075,2.40,.12,towerMetal);
  box(towerSolid,entryX,2.42,5.02,doorWidth+.16,.08,.12,towerMetal);
+ box(towerSolid,entryX,2.64,5.02,doorWidth+.16,.36,.12,towerWood);
+ box(towerSolid,entryX,2.82,5.02,doorWidth+.16,.045,.12,towerMetal);
 box(towerSolid,entryX,2.51,4.96,1.25,.03,.10,towerLight);
 // Architectural landscape with separate stems, individual sculpted leaves and stone planters.
 // Use a local random sequence so the rest of the house is unchanged.
@@ -1105,6 +1120,8 @@ const mask=new T.Group(),maskMat=new T.MeshBasicMaterial({colorWrite:false,side:
  if(ink.length){towerLineGeo.setAttribute('position',new T.Float32BufferAttribute(ink,3));towerLineGeo.computeBoundingSphere();/* see-through line drawing: no hidden-line mask */}}
 const warmSun=new T.Color('#ffdcae'),plainSun=new T.Color('#fff4e4');
 const ray=new T.Raycaster(),direction=new T.Vector3(),origin=new T.Vector3();
+// A single warm fill follows the room being viewed, keeping mobile GPU cost modest.
+const roomAccent=new T.PointLight(0xffd6a8,0,4.8,2);roomAccent.castShadow=false;scene.add(roomAccent);
 // Preserve full display resolution during all phases of the walkthrough.
  // Performance savings come from cached camera paths and conditional shadow updates, not reduced image quality.
 function resize(){
@@ -1115,6 +1132,7 @@ function resize(){
  camera.updateProjectionMatrix();rebuildPaths();request();
 }
 function request(){if(document.getElementById('homePage')?.hidden||document.hidden||(window.effLite&&window.efficasePreview))return;if(!raf)raf=requestAnimationFrame(paint);}
+function nearestRoomIntensity(raw){return raw>=3?1.15:0;}
 function paint(now){
  raf=0;if(document.getElementById('homePage')?.hidden||document.hidden||(window.effLite&&window.efficasePreview))return;
  const intro=motion.matches?1:ease((now-initial)/2500);
@@ -1123,6 +1141,9 @@ function paint(now){
  const t=motion.matches?(f>.5?1:0):ease(f/.70);
  const pos=i===j?cameraPositions[i]:paths[i].getPointAt(t);
  const target=V(...views[i].look).lerp(V(...views[j].look),t);
+ const roomLightLevel=ease((raw-2.8)/1.1);
+ roomAccent.position.set(target.x,Math.max(2.05,target.y+.8),target.z+.65);
+ roomAccent.intensity=(nearestRoomIntensity(raw))*roomLightLevel;
  const a=cameraRotations[i],b=cameraRotations[j];
  camera.position.copy(pos);camera.quaternion.copy(a).slerp(b,t);
  // Keep the initial plan below the large editorial title.
