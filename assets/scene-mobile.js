@@ -278,9 +278,10 @@ product('diningChairs',-3.95,-1.36,0,g=>{
 let poojaLight=null,poojaLightMaterial=null;
 product('pooja',-5.71,.86,Math.PI/2,g=>{
  // Teak-toned shrine with carved ivory lattice doors and brass hardware.
- const teakMap=grain('#80502e','#c69361','#49301e');
+ const teakMap=grain('#563624','#a56c43','#2d1c15');
  const teak=mat('#ffffff',.52,.02,teakMap);
- const carvedIvory=mat('#dfcbb0',.55,.02);
+ const carvedIvory=mat('#e4d8c6',.55,.02);
+ const edgeBrass=mat('#ad8d61',.4,.58);
  box(g,0,1.42,-.20,1.76,2.76,.14,teak);
  // Ivory drawer fronts sit in a dark teak cabinet frame.
  box(g,0,.39,.08,1.68,.68,.55,teak);
@@ -290,17 +291,20 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
   sphere(g,x,y,.398,.022,.022,.014,M.brass);
  }
  box(g,0,.075,.08,1.68,.055,.57,teak);
+ box(g,0,.11,.37,1.62,.012,.012,edgeBrass);
  box(g,0,.72,.08,1.76,.08,.60,teak);
  box(g,0,.77,.10,1.76,.06,.62,M.quartz);
  box(g,0,1.75,-.105,1.45,1.90,.05,carvedIvory);
  // Full-depth teak jambs frame the shrine.
  for(const side of [-1,1]){
   box(g,side*.82,1.76,.08,.085,1.95,.48,teak);
-  box(g,side*.78,1.76,.325,.012,1.88,.012,M.brass);
+  box(g,side*.78,1.76,.325,.012,1.88,.012,edgeBrass);
+  for(let k=0;k<4;k++)box(g,side*(.69+k*.025),1.76,.215,.006,1.72,.01,edgeBrass);
  }
  // Stepped top evokes a mandap while retaining a clean modern profile.
  box(g,0,2.70,.08,1.78,.11,.43,teak);
- box(g,0,2.77,.08,1.60,.035,.38,M.brass);
+ box(g,0,2.77,.08,1.78,.045,.48,teak);
+ box(g,0,2.715,.305,1.68,.008,.01,edgeBrass);
  // Dedicated light material starts dark until the shrine enters view.
  poojaLightMaterial=mat('#42382b',.5,0,null,{emissive:0xffbd68,emissiveIntensity:0});
  for(const x of [-.49,0,.49])cyl(g,x,2.635,.08,.026,.026,.008,poojaLightMaterial,16);
@@ -313,6 +317,15 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
  // Ivory frame, inset shelf and warm-lit prayer niche.
  box(g,0,2.57,.19,1.42,.09,.08,carvedIvory);
  for(const x of [-.72,.72])box(g,x,1.76,.20,.055,1.69,.08,carvedIvory);
+ // Subtle lotus motif on the back panel.
+ const motif=canvasTex(512,512,(c,w,h)=>{
+  c.clearRect(0,0,w,h);c.translate(w/2,h/2);
+  c.strokeStyle='rgba(184,153,111,.72)';c.lineWidth=3;
+  for(let i=0;i<16;i++){c.save();c.rotate(i*Math.PI/8);c.beginPath();c.moveTo(0,-58);c.bezierCurveTo(34,-90,29,-145,0,-188);c.bezierCurveTo(-29,-145,-34,-90,0,-58);c.stroke();c.restore();}
+  c.beginPath();c.arc(0,0,55,0,Math.PI*2);c.stroke();
+ });
+ const motifMat=new T.MeshBasicMaterial({map:motif,transparent:true,opacity:.72,depthWrite:false,side:T.DoubleSide});
+ const lotus=new T.Mesh(new T.PlaneGeometry(.83,.83),motifMat);lotus.position.set(0,1.90,-.072);g.add(lotus);
  // Compact prayer mat occupies the clear floor in front of the shrine, distinctly outside dining seating.
  rounded(g,0,.018,.93,1.12,.025,.90,.006,mat('#a89577',.96,0,fabricTex));
  // A simple raised plinth and two diyas frame the central idol.
@@ -321,6 +334,8 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
  for(const x of [-.46,.46]){
   cyl(g,x,.91,.14,.07,.085,.07,M.brass,24);
   cyl(g,x,.975,.14,.025,.055,.06,M.brass,24);
+  cyl(g,x,1.16,.14,.012,.018,.35,M.brass,16);
+  cyl(g,x,1.35,.14,.06,.045,.04,M.brass,20);
  }
 });
 product('crockery',-4.25,-2.57,0,g=>{
