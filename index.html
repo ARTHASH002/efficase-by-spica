@@ -4189,7 +4189,7 @@ body.on-gallery #shortBar.has{display:flex}#shortBar button{border:0!important;b
  const featurePanel=$('egFeatureImage').closest('.eg-feature'),galleryPage=$('galleryPage');
  let featureVisible=false,featureTimer=null;
  $('egFeatureCount').setAttribute('aria-live','off');
- function canRotateFeature(){return featured.length>1&&galleryPage&&!galleryPage.hidden&&featureVisible&&!document.hidden&&!viewer.open&&!reduce.matches&&(!matchMedia('(hover: hover)').matches||(!featurePanel.matches(':hover')&&!featurePanel.contains(document.activeElement)));}
+ function canRotateFeature(){let focused=false;try{focused=!!featurePanel.querySelector(':focus-visible');}catch(e){focused=featurePanel.contains(document.activeElement);}return featured.length>1&&galleryPage&&!galleryPage.hidden&&featureVisible&&!document.hidden&&!viewer.open&&!reduce.matches&&!focused;}
  function resetFeatureTimer(){clearInterval(featureTimer);featureTimer=setInterval(()=>{if(canRotateFeature())moveFeature(1)},3000);}
  if(featurePanel){
   if('IntersectionObserver' in window){new IntersectionObserver(entries=>{featureVisible=entries.some(e=>e.isIntersecting);},{threshold:.15}).observe(featurePanel);}else featureVisible=true;
@@ -9079,7 +9079,7 @@ html,body{max-width:100%;overflow-x:clip}
 #products .arc-thumbnails{scrollbar-width:none!important;-ms-overflow-style:none!important;-webkit-overflow-scrolling:touch}
 #products .arc-thumbnails::-webkit-scrollbar{display:none;width:0;height:0}
 }
-</style><footer class="site-footer" aria-label="Site footer"><div class="site-footer-grid"><div class="site-footer-brand"><strong>EFFICASE <small>BY SPICA</small></strong><p>Thoughtfully designed modular and customised furniture for the spaces you live in.</p></div><div><h2>Explore</h2><a href="#walkthrough">Home</a><a href="#products">Collections</a><a href="#gallery">Gallery</a><a href="#catalogue">Catalogue</a></div><div><h2>Discover</h2><a href="#about">Our heritage</a><a href="#newsletter">The journal</a><a href="#connect">Contact us</a></div><div><h2>Get in touch</h2><p>Visit our experience centre by appointment.</p><p>No. 10, 4th Floor, Kuppuswamy Street,<br>Off G N Chetty Road, T. Nagar,<br>Chennai – 600017</p><a href="tel:+919677881855">Call +91 96778 81855</a><a href="mailto:sales@efficasebyspica.com">sales@efficasebyspica.com</a><a href="https://wa.me/919677881855" target="_blank" rel="noopener noreferrer">WhatsApp +91 96778 81855</a></div></div><div class="site-footer-bottom"><span>© <span id="footerYear"></span> EFFICASE BY SPICA</span><span>3D resources from <a href="https://polyhaven.com/" target="_blank" rel="noopener noreferrer">Poly Haven</a> and <a href="https://mint.gg/free-3d-models/ganesha-idol-statue" target="_blank" rel="noopener noreferrer">Mint</a></span></div></footer>
+</style><footer class="site-footer" aria-label="Site footer"><div class="site-footer-grid"><div class="site-footer-brand"><a href="#walkthrough" aria-label="EFFICASE by SPICA home"><img class="footer-official-logo" src="assets/7e77536cf1d5ab0d.png" alt="EFFICASE by SPICA — Home and Hospitality Furniture"></a><p>Thoughtfully designed modular and customised furniture for the spaces you live in.</p></div><div><h2>Explore</h2><a href="#walkthrough">Home</a><a href="#products">Collections</a><a href="#gallery">Gallery</a><a href="#catalogue">Catalogue</a></div><div><h2>Discover</h2><a href="#about">Our heritage</a><a href="#newsletter">The journal</a><a href="#connect">Contact us</a></div><div><h2>Get in touch</h2><p>Visit our experience centre by appointment.</p><p>No. 10, 4th Floor, Kuppuswamy Street,<br>Off G N Chetty Road, T. Nagar,<br>Chennai – 600017</p><a href="tel:+919677881855">Call +91 96778 81855</a><a href="mailto:sales@efficasebyspica.com">sales@efficasebyspica.com</a><a href="https://wa.me/919677881855" target="_blank" rel="noopener noreferrer">WhatsApp +91 96778 81855</a></div></div><div class="site-footer-bottom"><span>© <span id="footerYear"></span> EFFICASE BY SPICA</span><span>3D resources from <a href="https://polyhaven.com/" target="_blank" rel="noopener noreferrer">Poly Haven</a> and <a href="https://mint.gg/free-3d-models/ganesha-idol-statue" target="_blank" rel="noopener noreferrer">Mint</a></span></div></footer>
 <style id="category-card-spacing">
 #products .collection-detail :is(.wr-type-grid,.wr-variant-grid,.tv-type-grid,.collection-model-grid){grid-template-columns:repeat(4,minmax(0,1fr));column-gap:clamp(26px,3vw,48px);row-gap:clamp(48px,5vw,76px);align-items:start}
 #products .collection-detail :is(.wr-type-card img,.wr-model-pic img){aspect-ratio:4/5!important;width:100%;height:auto;object-fit:cover!important;object-position:center 40%}
@@ -9099,5 +9099,9 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-height:540px) and (orientation:landscape) and (pointer:coarse){
  #stage #canvasHost{grid-area:2/1}
 }
+</style><style id="official-brand-sizing">
+.header a.brand>img{width:clamp(108px,10.2vw,132px)!important;height:auto}
+.site-footer-brand .footer-official-logo{display:block;width:min(215px,100%);height:auto;object-fit:contain}
+@media(max-width:760px){.header a.brand>img{width:min(34vw,115px)!important}.site-footer-brand .footer-official-logo{width:min(190px,100%)}}
 </style></body>
 </html>

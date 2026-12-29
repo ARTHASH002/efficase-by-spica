@@ -307,8 +307,14 @@ product('dining',-3.95,-.82,0,g=>{
  // Centrepiece and softly lit pendant.
  cyl(g,0,.87,0,.10,.13,.18,M.ceramic,20);
  for(const x of [-.045,0,.045])sphere(g,x,1.02,.015,.05,.07,.04,M.green);
- rod(g,[0,2.82,0],[0,2.15,0],.012,M.bronze);
- cyl(g,0,2.11,0,.38,.43,.11,M.brass);cyl(g,0,2.045,0,.35,.35,.02,M.glow);
+ // Three slim, evenly spaced pendant lights above the table.
+ const pendantShade=mat('#8f775d',.42,.48);
+ const pendantDiffuser=mat('#eee3d1',.6,0,null,{emissive:0xffdba3,emissiveIntensity:.42});
+ for(const x of [-.58,0,.58]){
+  rod(g,[x,2.82,0],[x,2.42,0],.006,M.bronze);
+  cyl(g,x,2.36,0,.12,.16,.12,pendantShade,24);
+  cyl(g,x,2.294,0,.12,.12,.01,pendantDiffuser,24);
+ }
  // Framed original landscape artwork on the adjacent dining wall.
  const art=canvasTex(512,320,(c,w,h)=>{
   c.fillStyle='#e6dccc';c.fillRect(0,0,w,h);
@@ -825,10 +831,7 @@ const ceiling=group(model);
 const ceilingMat=mat('#f1eee8',.95,0,null,{side:T.DoubleSide});
 const ceilingFace=new T.Mesh(new T.PlaneGeometry(11.9,9.9),ceilingMat);
 ceilingFace.rotation.x=Math.PI/2;ceilingFace.position.y=2.84;ceilingFace.receiveShadow=false;ceiling.add(ceilingFace);
-for(const x of [-4.7,-2.4,0,2.8,4.8])for(const z of [-4,-1.8,1.3,3.8]){
- cyl(ceiling,x,2.828,z,.056,.056,.012,M.bronze,16);
- cyl(ceiling,x,2.819,z,.041,.041,.012,M.glow,16);
-}
+// Smooth ceiling avoids distracting dark recessed fixtures.
 batch(ceiling);ceiling.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
 const windows=group(model);
 for(const z of [1.05,2.45,3.85]){
@@ -1203,7 +1206,7 @@ function paint(now){
  const target=V(...views[i].look).lerp(V(...views[j].look),t);
  const roomLightLevel=ease((raw-2.8)/1.1);
  roomAccent.position.set(target.x,Math.max(2.05,target.y+.8),target.z+.65);
- roomAccent.intensity=(raw>12.3&&raw<14.8?.35:nearestRoomIntensity(raw))*roomLightLevel;
+ roomAccent.intensity=(raw>12.3&&raw<14.8?.16:.34)*roomLightLevel;
  const a=cameraRotations[i],b=cameraRotations[j];
  camera.position.copy(pos);camera.quaternion.copy(a).slerp(b,t);
  // Keep the initial plan below the large editorial title.
@@ -1254,7 +1257,7 @@ function paint(now){
  if(hingedLight)hingedLight.intensity=.42*hingeOpen;
  if(slidingLightMat){slidingLightMat.emissiveIntensity=.65*slideOpen;slidingLightMat.color.set(slideOpen>.08?'#e5cfaf':'#564b3d');}
  if(hingedLightMat){hingedLightMat.emissiveIntensity=.65*hingeOpen;hingedLightMat.color.set(hingeOpen>.08?'#e5cfaf':'#564b3d');}
- if(poojaLight)poojaLight.intensity=3.2*shrineOpen;
+ if(poojaLight)poojaLight.intensity=1.25*shrineOpen;
  if(poojaLightMaterial){poojaLightMaterial.emissiveIntensity=1.8*shrineOpen;poojaLightMaterial.color.set(shrineOpen>.1?'#f7dca8':'#42382b');}
  ceiling.visible=u>1.50;extras.visible=furniture>.85&&nearest!==13;windows.visible=build>.94&&cut<.1;
  rug.visible=furniture>.8;contacts.forEach(o=>o.visible=furniture>.9);
