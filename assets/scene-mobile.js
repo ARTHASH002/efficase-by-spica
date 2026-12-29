@@ -266,7 +266,7 @@ product('livingTable',-.9,1.95,0,g=>{
 });
 // Open architectural room divider: walnut fins, champagne framing and lit display shelves.
 const dividerWalnut=mat('#765b49',.42,.04),dividerChampagne=mat('#b99b76',.36,.50),dividerGraphite=mat('#59473b',.46,.03),dividerIvory=mat('#e2d8ca',.42,.02);
-product('divider',-3.55,.10,0,g=>{
+product('divider',-3.55,.78,0,g=>{
  // A 1.30 m-wide screen defines the dining edge without closing the circulation route.
  for(const x of [-.63,.63])box(g,x,1.425,0,.050,2.78,.25,dividerGraphite);
  for(const y of [.055,2.795])box(g,0,y,0,1.31,.07,.26,dividerGraphite);
@@ -759,7 +759,7 @@ function rect(x,z,w,d){line(x-w/2,z-d/2,x+w/2,z-d/2);line(x+w/2,z-d/2,x+w/2,z+d/
 rect(0,0,12.4,10.4);
 line(-6,-5,6,-5);line(-6,-5,-6,5);line(6,-5,6,5);
 line(-6,5,entryX-doorWidth/2,5);line(entryX+doorWidth/2,5,6,5);
-for(const [x,z,w,d] of [[1.8,-3.65,.15,2.7],[1.8,.65,.15,1.6],[1.8,4,.15,2],[4.7,.15,2.6,.15],[-.5,-3.75,.15,2.5],[-.65,.1,4.5,.18],[-3.55,.1,1.31,.26],[-5.57,3.4,.6,2.65],[-5.71,.86,.62,1.78],[-4.78,.86,.90,1.12],[-.90,3.45,3.25,1.2],[-.9,1.95,1.5,1.2],[-3.95,-.82,2.18,1.06],[-4.25,-2.57,2.65,.55],[-3.42,-4.54,4.75,.72],[-2.34,-3.18,1.99,.83],[4.15,-3.49,1.85,2.32],[5.53,2.35,.6,2.2]])rect(x,z,w,d);
+for(const [x,z,w,d] of [[1.8,-3.65,.15,2.7],[1.8,.65,.15,1.6],[1.8,4,.15,2],[4.7,.15,2.6,.15],[-.5,-3.75,.15,2.5],[-.65,.1,4.5,.18],[-3.55,.78,1.31,.26],[-5.57,3.4,.6,2.65],[-5.71,.86,.62,1.78],[-4.78,.86,.90,1.12],[-.90,3.45,3.25,1.2],[-.9,1.95,1.5,1.2],[-3.95,-.82,2.18,1.06],[-4.25,-2.57,2.65,.55],[-3.42,-4.54,4.75,.72],[-2.34,-3.18,1.99,.83],[4.15,-3.49,1.85,2.32],[5.53,2.35,.6,2.2]])rect(x,z,w,d);
 line(-6.2,-5.7,6.2,-5.7);line(-6.8,-5.2,-6.8,5.2);
 for(const x of [-6.2,6.2]){line(x,-5.9,x,-5.3);line(x-.12,-5.82,x+.12,-5.58);}
 for(const z of [-5.2,5.2]){line(-7,-.0+z,-6.4,z);line(-6.92,z-.12,-6.68,z+.12);}
@@ -780,8 +780,8 @@ for(const x of [-4.1,-3.75])for(const z of [-4.65,-4.43])arc(x,z,.085,0,Math.PI*
 rect(-2.68,-3.18,.43,.34);
 for(let i=1;i<4;i++){let x=-.65-4.5/2+i*4.5/4;line(x,.01,x,.19);}
 // Individual open partition fins and display bay in plan.
-for(let k=0;k<5;k++)rect(-4.08+k*.112,.10,.060,.17);
-line(-3.48,-.03,-3.48,.23);
+for(let k=0;k<5;k++)rect(-4.08+k*.112,.78,.060,.17);
+line(-3.48,.65,-3.48,.91);
 rect(-.65,.39,3.9,.52);rect(-.65,.28,2.65,.08);
 rect(-.90,3.88,3.02,.22);
 for(const x of [-1.93,-.90,.13])rect(x,3.40,.93,.78);
@@ -1127,7 +1127,7 @@ const views=[
  {title:'Building structure',room:'Architecture',desc:'The slab, walls and architectural openings rise from the plan.',pos:[13,12,16],look:[0,.6,0]},
  {title:'Foyer storage',room:'Foyer',desc:'A smoked-taupe shoe cabinet with an ivory and deep-green fluted feature.',pos:[-2.1,1.55,3.4],look:[-5.55,1.35,3.4],via:[[entryX,1.65,6.35],[entryX,1.65,4.05]]},
  {title:'TV unit',room:'Living',desc:'A charcoal media wall with fluted panels, brass reveals and floating cabinetry.',pos:[-.65,1.75,4.15],look:[-.65,1.40,.24],via:[[-3.25,1.85,4.3]]},
- {title:'Living divider',room:'Living',desc:'An open charcoal and walnut partition with champagne details and illuminated display shelves.',pos:[-2.72,1.72,3.45],look:[-3.55,1.40,.10],via:[[-2.65,1.75,3.70]]},
+ {title:'Living divider',room:'Living',desc:'An open charcoal and walnut partition with champagne details and illuminated display shelves.',pos:[-2.72,1.72,3.45],look:[-3.55,1.40,.78],via:[[-2.65,1.75,3.70]]},
  {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-.90,2.20,1.42],look:[-3.95,.85,-.82],via:[[-1.80,2.08,1.65]]},
  {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-2.05,1.65,.86],look:[-5.65,1.36,.86],via:[[-3.48,1.65,.50]]},
  {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with a taupe drawer base.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
