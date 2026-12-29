@@ -3772,9 +3772,17 @@ addEventListener('hashchange',render);render();paintCarousel();
   // Keep the illustrated preview visible until WebGL is ready.
   setTimeout(async()=>{
    window.efficasePreview=false;
+   const firstFrame=new Promise(resolve=>{
+    let settled=false;
+    const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener('atelier-progress',onFrame);resolve(ok);};
+    const onFrame=()=>finish(true);
+    const timer=setTimeout(()=>finish(false),10000);
+    window.addEventListener('atelier-progress',onFrame,{once:true});
+   });
    const ok=await window.efficaseStartScene();
+   const rendered=ok&&await firstFrame;
    starting=false;
-   if(!ok){failed=true;modePreview('Interior preview');controls.hidden=true;return;}
+   if(!rendered||failed){failed=true;modePreview('Interior preview');controls.hidden=true;return;}
    document.body.classList.remove('mobile-preview','fallback');document.body.classList.add('ready');
    controls.hidden=true;surface.hidden=true;
    window.atelierScene?.refresh();window.dispatchEvent(new Event('efficase-mode-change'));
