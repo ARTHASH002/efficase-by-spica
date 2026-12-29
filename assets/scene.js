@@ -212,25 +212,46 @@ product('foyer',-5.57,3.4,Math.PI/2,g=>{
  box(g,.45,2.40,.13,1.4,.025,.05,M.glow);cyl(g,.83,.65,.22,.11,.15,.27,M.ceramic);
 });
 product('tv',-.65,.24,0,g=>{
- box(g,0,1.42,-.02,4.35,2.78,.10,M.charcoal);slats(g,0,1.42,.055,4.28,2.75,M.smoke,64);
- // Central framed stone feature with indirect light reveals.
- box(g,0,1.52,.09,3.20,2.50,.035,featureSlab);
- for(const x of [-1.61,1.61])box(g,x,1.52,.116,.018,2.50,.018,M.brass);
- for(const y of [.26,2.78])box(g,0,y,.116,3.23,.018,.018,M.brass);
- box(g,0,.23,.13,3.08,.014,.025,M.glow);
- for(let x of [-1.94,1.94])box(g,x,1.43,.095,.015,2.65,.022,M.brass);
- // A softly feathered halo sits behind the screen, above the wall panel.
- const tvHaloTexture=canvasTex(512,320,(c,w,h)=>{
-  c.clearRect(0,0,w,h);const grad=c.createRadialGradient(w/2,h/2,w*.10,w/2,h/2,w*.50);
-  grad.addColorStop(0,'rgba(255,214,150,.42)');grad.addColorStop(.62,'rgba(255,205,133,.28)');grad.addColorStop(1,'rgba(255,205,133,0)');
+ // Warm neutral feature wall with a dark, fluted right-hand panel.
+ const warmPanel=mat('#ddd3c4',.68,.015),walnut=mat('#59473b',.48,.03);
+ const charcoal=mat('#302e2b',.46,.03),ivory=mat('#e2d8ca',.42,.02);
+ const recess=mat('#211f1d',.55,.04),gold=mat('#a98a65',.36,.50);
+ const strip=mat('#f4d5a6',.48,0,null,{emissive:0xffbd70,emissiveIntensity:1.15});
+ box(g,0,1.43,-.04,4.35,2.78,.10,warmPanel);
+ box(g,1.78,1.43,.035,.72,2.72,.09,charcoal);
+ slats(g,1.78,1.43,.09,.70,2.70,charcoal,18);
+ // Raised centre panel and a softly illuminated perimeter.
+ box(g,.12,1.50,.08,3.05,2.36,.055,warmPanel);
+ for(const x of [-1.43,1.67])box(g,x,1.50,.12,.025,2.38,.025,strip);
+ for(const y of [.31,2.69])box(g,.12,y,.12,3.12,.025,.025,strip);
+ const haloTexture=canvasTex(512,320,(c,w,h)=>{
+  c.clearRect(0,0,w,h);const grad=c.createRadialGradient(w/2,h/2,w*.1,w/2,h/2,w*.50);
+  grad.addColorStop(0,'rgba(255,218,158,.38)');grad.addColorStop(.63,'rgba(255,204,135,.24)');grad.addColorStop(1,'rgba(255,204,135,0)');
   c.fillStyle=grad;c.fillRect(0,0,w,h);
  });
- const tvHaloMaterial=new T.MeshBasicMaterial({map:tvHaloTexture,transparent:true,opacity:.75,depthWrite:false,side:T.DoubleSide});
- const tvHalo=new T.Mesh(new T.PlaneGeometry(3.34,2.08),tvHaloMaterial);
- tvHalo.position.set(0,1.72,.123);g.add(tvHalo);
- box(g,0,1.72,.15,2.65,1.48,.10,M.bronze);box(g,0,1.72,.211,2.60,1.43,.035,M.screen);
- box(g,0,1.02,.237,.32,.01,.012,M.black);
- cabinet(g,0,.48,.29,3.9,.37,.54,4,M.charcoal);box(g,0,.70,.3,4.0,.07,.63,M.quartz);box(g,0,.28,.3,3.7,.02,.4,M.glow);
+ const haloMat=new T.MeshBasicMaterial({map:haloTexture,transparent:true,opacity:.7,depthWrite:false,side:T.DoubleSide});
+ const halo=new T.Mesh(new T.PlaneGeometry(2.80,1.85),haloMat);halo.position.set(.12,1.61,.116);g.add(halo);
+ box(g,.12,1.61,.155,2.27,1.30,.08,charcoal);
+ box(g,.12,1.61,.204,2.22,1.25,.022,M.screen);
+ // Left full-height dark display niche, with five lit shelves and decor.
+ box(g,-1.86,1.48,.035,.42,2.50,.16,walnut);
+ for(const x of [-2.08,-1.64])box(g,x,1.48,.13,.035,2.52,.20,charcoal);
+ for(const y of [.25,.74,1.23,1.72,2.21,2.72]){
+  box(g,-1.86,y,.13,.46,.04,.22,charcoal);
+  if(y>.3)box(g,-1.86,y-.03,.22,.38,.012,.02,strip);
+ }
+ for(const y of [.29,1.27,2.25]){cyl(g,-1.86,y+.10,.15,.07,.085,.20,charcoal,16);sphere(g,-1.86,y+.21,.15,.045,.045,.045,M.green);}
+ for(const y of [.78,1.76])for(let j=0;j<3;j++)box(g,-1.95+j*.065,y+.12,.15,.045,.24,.11,[M.smoke,M.ash,gold][j]);
+ // Floating pale cabinets and central open electronics niche.
+ box(g,0,.40,.24,4.28,.49,.54,charcoal);
+ for(const [x,w] of [[-1.63,.94],[-.67,.92],[.70,.92],[1.65,.90]])box(g,x,.40,.525,w,.44,.025,ivory);
+ box(g,.02,.45,.52,.66,.27,.02,recess);
+ box(g,.02,.39,.55,.50,.10,.08,M.black);
+ box(g,0,.675,.27,4.35,.045,.60,charcoal);
+ box(g,0,.135,.22,4.10,.014,.035,strip);
+ // Sculptural vase and foliage on the console.
+ cyl(g,1.47,.83,.27,.09,.12,.30,charcoal,20);
+ for(let j=0;j<5;j++){const x=1.47+(j-2)*.07;rod(g,[1.47,.96,.27],[x,1.18+Math.abs(j-2)*.04,.27],.006,walnut);sphere(g,x,1.18+Math.abs(j-2)*.04,.27,.045,.055,.025,M.green);}
 });
 product('sofa',-.90,3.45,Math.PI,g=>{
  for(const x of [-1.35,1.35])for(const z of [-.4,.4])cyl(g,x,.12,z,.045,.045,.24,M.bronze);
