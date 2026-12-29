@@ -341,26 +341,41 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
  }
 });
 product('crockery',-4.25,-2.57,0,g=>{
- // Warm ivory base with a walnut display niche and champagne detailing.
- const ivory=mat('#e5ddd0',.42,.025),walnut=mat('#79604e',.48,.035);
- const champagne=mat('#ae9470',.35,.5),glass=mat('#d7d2c8',.18,.08,null,{transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide});
- const glow=mat('#f5dba9',.5,0,null,{emissive:0xffd18a,emissiveIntensity:1.05});
- cabinet(g,0,.42,0,2.65,.72,.53,4,ivory,champagne);
- box(g,0,.81,.02,2.70,.055,.58,walnut);
- box(g,0,1.80,-.18,2.65,1.94,.10,walnut);
- for(const x of [-1.30,1.30])box(g,x,1.80,.03,.05,1.94,.46,ivory);
- box(g,0,2.77,.03,2.65,.055,.46,ivory);
- for(const y of [1.13,1.67,2.21]){
-  box(g,0,y,.03,2.55,.04,.43,walnut);
-  box(g,0,y+.032,.18,2.45,.012,.026,glow);
-  for(const x of [-.95,-.73,-.12,.12,.74,.96])cyl(g,x,y+.13,.02,.07,.06,.19,M.white,16);
+ // Four bronze-framed glazed display bays over a taupe base.
+ const taupe=mat('#b6a79a',.46,.025),darkWood=mat('#49382c',.5,.02);
+ const frame=mat('#3f342b',.36,.35),trim=mat('#a98a5f',.32,.62);
+ const glass=mat('#bcae98',.15,.04,null,{transparent:true,opacity:.10,depthWrite:false,side:T.DoubleSide});
+ const light=mat('#f9dca5',.5,0,null,{emissive:0xffc978,emissiveIntensity:1.3});
+ const ceramic=mat('#eee6d6',.5,.02);
+ box(g,0,.425,0,2.65,.78,.53,taupe);
+ box(g,0,.065,.015,2.65,.065,.55,frame);
+ // Outer closed cabinets and three wide handleless drawers.
+ for(const x of [-1.0,1.0])box(g,x,.43,.276,.63,.72,.025,taupe);
+ for(const y of [.19,.43,.67]){
+  box(g,0,y,.278,1.30,.222,.028,taupe);
+  if(y<.67)box(g,0,y+.116,.294,1.30,.008,.009,frame);
  }
- for(let i=0;i<2;i++){
-  const x=(i-.5)*1.28;
-  box(g,x,1.79,.30,1.24,1.87,.012,glass);
-  for(const dx of [-.625,.625])box(g,x+dx,1.79,.315,.016,1.90,.02,champagne);
-  for(const y of [.85,2.73])box(g,x,y,.315,1.26,.018,.02,champagne);
-  box(g,x+(i?-.51:.51),1.62,.345,.017,.34,.018,champagne);
+ box(g,0,.83,.02,2.68,.035,.55,trim);
+ box(g,0,1.80,-.18,2.65,1.94,.10,darkWood);
+ for(const x of [-1.30,1.30])box(g,x,1.80,.03,.05,1.94,.46,frame);
+ for(const y of [.85,1.30,1.77,2.24,2.76]){
+  box(g,0,y,.03,2.58,.035,.44,frame);
+  if(y>.9)box(g,0,y-.025,.18,2.50,.012,.025,light);
+ }
+ for(let i=0;i<4;i++){
+  const x=(i-1.5)*.65;
+  box(g,x,1.80,.30,.61,1.88,.012,glass);
+  for(const dx of [-.313,.313]){box(g,x+dx,1.80,.316,.025,1.91,.022,frame);box(g,x+dx,1.80,.329,.006,1.85,.008,trim);}
+  for(const y of [.86,2.75])box(g,x,y,.318,.63,.023,.022,trim);
+  // Simple plates, bowls and stemware for the lit shelves.
+  for(let j=0;j<4;j++)cyl(g,x-.10,1.36+j*.027,.025,.10,.10,.018,ceramic,20);
+  for(const dx of [-.13,.11]){cyl(g,x+dx,1.86,.02,.055,.035,.13,ceramic,16);}
+  for(const dx of [-.16,-.05,.06,.17]){
+   cyl(g,x+dx,2.31,.02,.035,.035,.015,trim,12);
+   cyl(g,x+dx,2.37,.02,.008,.008,.11,trim,10);
+   cyl(g,x+dx,2.48,.02,.042,.026,.12,glass,14);
+  }
+  cyl(g,x,1.01,.02,.13,.08,.14,trim,20);
  }
 });
 const kitchenGreen=mat('#b0c1a3',.36,.20);
@@ -1028,7 +1043,7 @@ const views=[
  {title:'Living divider',room:'Living',desc:'An open walnut and champagne partition with vertical fins, illuminated display shelves and concealed storage, separating living and dining without blocking the passage.',pos:[-2.72,1.72,3.45],look:[-3.55,1.40,.10],via:[[-2.65,1.75,3.70]]},
  {title:'Dining table',room:'Dining',desc:'A sculptural stone table, upholstered seating and warm pendant lighting.',pos:[-3.92,1.85,2.15],look:[-3.95,1.22,-1.56],via:[[-3.55,1.75,1.25]]},
  {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-2.05,1.65,.86],look:[-5.65,1.36,.86],via:[[-3.48,1.65,.50]]},
- {title:'Crockery unit',room:'Dining',desc:'Warm ivory cabinetry with a walnut display, glass shutters and soft shelf lighting.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
+ {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with warm lighting and a taupe drawer base.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
  {title:'Modular kitchen',room:'Kitchen',desc:'Light sage-green base shutters, white upper cabinetry and subtle white accents.',pos:[-3.42,1.6,-.15],look:[-3.42,1.35,-4.54]},
  {title:'Kitchen island',room:'Kitchen',desc:'A white stone waterfall island with light sage-green shutters and brushed brass fittings.',pos:[-2.34,1.72,-.25],look:[-2.34,.95,-3.18]},
  {title:'Study table & library rack',room:'Workspace',desc:'A warm taupe and graphite study with champagne hardware, edge-pull drawers and an illuminated library rack.',pos:[1.25,1.62,-.83],look:[.65,1.40,-4.48],via:[[.65,1.7,-1.65]]},
