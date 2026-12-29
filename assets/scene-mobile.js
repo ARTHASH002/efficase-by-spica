@@ -1237,7 +1237,7 @@ function paint(now){
  productGroups.forEach(({g})=>{g.visible=furniture>.01;g.scale.y=Math.max(.001,furniture);});
  const nearest=Math.round(raw);
  const hidden={
-  4:['sofa'],7:['pooja','kitchen','island','tv','divider','sofa','livingTable'],8:['dining','crockery'],9:['dining','island','kitchen','divider'],10:['crockery','dining','island','tv','divider','pooja'],11:['crockery','dining','tv','divider'],
+  4:['sofa'],7:['pooja','kitchen','island','tv','divider','sofa','livingTable'],8:['dining','crockery','divider'],9:['dining','island','kitchen','divider'],10:['crockery','dining','island','tv','divider','pooja'],11:['crockery','dining','tv','divider'],
   13:['bed','walkin','dressing'],14:['bed','wardrobe','study','island'],15:['wardrobe','walkin'],16:['bed','wardrobe'],17:[]
  }[nearest]||[];
  productGroups.forEach(({id,g})=>{if(hidden.includes(id)||(id==='diningChairs'&&hidden.includes('dining'))||(id==='studyChair'&&hidden.includes('study')))g.visible=false;});
