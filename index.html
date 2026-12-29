@@ -1442,7 +1442,8 @@ body .floating-whatsapp{width:46px;height:46px;bottom:calc(12px + env(safe-area-
 }
 @media(max-width:359px){#products #collectionDetail :is(.wr-type-grid,.tv-type-grid,.wr-variant-grid,.collection-model-grid){grid-template-columns:1fr;max-width:260px;margin-inline:auto}}
 @media(max-height:520px) and (orientation:landscape){#products .is-scroll-gallery .collection-scene{position:relative;height:auto;top:auto}#products #collectionGallery.is-scroll-gallery{height:auto!important}}
-</style><style id="touch-walkthrough">
+</style><link rel="preload" as="image" href="assets/82be0d0843bb4878.webp" media="(max-width:1050px),(pointer:coarse)">
+<style id="touch-walkthrough">
 /* Keep the viewport as the sticky scroll container, including in iOS web views. */
 html.ios-safari body{overflow-x:visible}
 @media(max-width:1050px),(pointer:coarse),(any-pointer:coarse) and (max-width:1400px){
@@ -1462,7 +1463,10 @@ html.ios-safari body{overflow-x:visible}
  #stage #mobilePreviewSurface,#stage .fallback-plan{
   position:relative;inset:auto!important;grid-row:2;height:100%!important;width:100%;min-height:0;
  }
- #mobilePreviewSurface img{object-fit:contain}
+ #mobilePreviewSurface img{object-fit:contain;transition:none}
+ #stage .finish-chips{justify-content:center}
+ #stage[data-view="2"] #mobilePreviewSurface img{transform:scale(1.42)}
+ #stage:not(.intro) #mobilePreviewSurface{align-self:center;max-height: min(100%,95vw)}
  #stage .stage-ui{position:static;grid-row:3;display:block;text-align:center;padding:0 0 46px}
  #stage .intro-copy,#stage .product-caption{
   margin:auto;max-width:540px;padding:0;background:none;box-shadow:none;border:none;
@@ -1918,8 +1922,13 @@ function jump(i){
  window.scrollTo({top:d.top+d.range*i/(views.length-1),behavior:window.efficaseIOS?'auto':motion.matches?'instant':'smooth'});
 }
 function show(i){
- if(i===last)return;last=i;current=i;const v=views[i];
- stage.classList.toggle('intro',i===0);stage.dataset.view=String(i);window.dispatchEvent(new CustomEvent('efficase-preview-view',{detail:i}));
+ if(i===last)return;last=i;current=i;
+ if(window.efficasePreview && window.presentPreview){window.presentPreview(i,()=>renderCaption(i));return;}
+ renderCaption(i);
+}
+function renderCaption(i){
+ const v=views[i];
+ stage.classList.toggle('intro',i===0);stage.dataset.view=String(i);
  $('roomLabel').textContent=v.room+' · '+String(i+1).padStart(2,'0');
  $('productTitle').textContent=v.title;$('productDesc').textContent=v.desc;
  const config=$('viewConfigure'),routes={5:'tv-units/media-wall',13:'wardrobes/sliding-loft',14:'wardrobes/walk-in-straight'};
@@ -1954,7 +1963,11 @@ function updateIndexMotion(){
  });
 }
 function schedule(){if(document.getElementById('homePage')?.hidden)return;if(!raf)raf=requestAnimationFrame(()=>{if(document.getElementById('homePage')?.hidden){raf=0;return}paint();updateIndexMotion();});}
-addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);window.addEventListener('efficase-mode-change',()=>{lastProgress=-1;schedule();});
+addEventListener('scroll',()=>{
+ if(window.efficasePreview && !document.getElementById('homePage').hidden && track.getBoundingClientRect().bottom>innerHeight){
+  if(!raf)paint();
+ }else schedule();
+},{passive:true});addEventListener('resize',schedule);window.addEventListener('efficase-mode-change',()=>{lastProgress=-1;schedule();});
 $('prev').onclick=()=>jump(current-1);$('next').onclick=()=>jump(current+1);
 $('scrub').oninput=e=>{const d=dims();window.scrollTo({top:d.top+d.range*Number(e.target.value)/1000,behavior:window.efficaseIOS?'auto':'instant'});};
 function index(){
@@ -3723,18 +3736,31 @@ addEventListener('hashchange',render);render();paintCarousel();
  const controls=document.getElementById('mobileSceneControls'),toggle=document.getElementById('mobileSceneToggle'),status=document.getElementById('mobileSceneStatus');
  const photos={4:'cover-a-3',5:'cover-a-1',6:'cover-a-4',7:'cover-b-1',8:'cover-b-0',9:'cover-a-5',10:'cover-a-2',11:'extra-14',12:'cover-b-4',13:'variant-1',14:'variant-2',15:'cover-b-2',16:'cover-b-3',17:'cover-b-5'};
  let current=null,front=a,back=b,starting=false,failed=false,loadId=0;
- function update(i){
+ const source=i=>arch[i]||window.efficaseImageAssets?.[photos[i]];
+ const upcoming=new Image();
+ function update(i,caption=()=>{}){
   if(!window.efficasePreview)return;
-  const version=++loadId,src=arch[String(i)]||window.efficaseImageAssets?.[photos[i]];
-  stage.classList.toggle('with-preview-photo',!!src);
-  surface.hidden=!src;
-  if(!src){current=null;return;}
-  if(src===current){back.onload=back.onerror=null;front.classList.add('active');return;}
-  back.classList.remove('active');
-  back.onerror=()=>{if(version===loadId){current=null;surface.hidden=true;stage.classList.remove('with-preview-photo');}};
-  back.onload=()=>{if(version!==loadId)return;current=src;back.classList.add('active');front.classList.remove('active');[front,back]=[back,front];};
+  const version=++loadId,src=source(i);
+  function present(ok){
+   if(version!==loadId||!window.efficasePreview)return;
+   back.onload=back.onerror=null;
+   if(ok&&src!==current){
+    back.classList.add('active');front.classList.remove('active');
+    [front,back]=[back,front];
+   }
+   current=ok?src:null;
+   stage.classList.toggle('with-preview-photo',ok);surface.hidden=!ok;
+   caption();
+   const next=source(i+1);
+   if(next&&!navigator.connection?.saveData)upcoming.src=next;
+  }
+  if(!src||src===current){present(!!src);return;}
+  back.onload=()=>present(true);
+  back.onerror=()=>present(false);
   back.src=src;
+  if(back.complete&&back.naturalWidth)present(true);
  }
+ window.presentPreview=update;
  function modePreview(message){
   window.efficasePreview=true;document.body.classList.add('mobile-preview','fallback');document.body.classList.remove('ready');controls.hidden=false;
   toggle.disabled=failed;toggle.textContent=failed?'Live 3D unavailable':'Enable live 3D';status.textContent=message||'Interior preview';
@@ -3755,7 +3781,7 @@ addEventListener('hashchange',render);render();paintCarousel();
   },80);
  }
  toggle.addEventListener('click',enable);
- window.addEventListener('efficase-preview-view',e=>update(e.detail));
+
  window.addEventListener('atelier-fallback',()=>{failed=true;modePreview('3D unavailable');});
  modePreview();
 })();
