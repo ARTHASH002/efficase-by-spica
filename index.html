@@ -1492,15 +1492,17 @@ html.ios-safari body{overflow-x:visible}
 }
 </style>
 <style>
-.eff-loading{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#25323a;color:#f5f2eb;opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease;pointer-events:none}
+.eff-loading{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f5f2ec;color:#29333b;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease;pointer-events:none}
 .eff-loading.is-done{opacity:0;visibility:hidden}
-.eff-loading-inner{text-align:center;width:min(76vw,300px)}
-.eff-loading img{display:block;width:min(240px,68vw);height:auto;margin:0 auto 25px}
-.eff-loading-line{height:1px;width:100%;background:#706b63;overflow:hidden}
-.eff-loading-line::after{content:"";display:block;height:100%;width:38%;background:#ac8755;animation:eff-load 1.25s ease-in-out infinite}
-.eff-loading-label{margin:14px 0 0;font:600 9px/1.4 Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e0d2bd}
-@keyframes eff-load{from{transform:translateX(-105%)}to{transform:translateX(365%)}}
-@media(prefers-reduced-motion:reduce){.eff-loading,.eff-loading-line::after{transition:none;animation:none}.eff-loading-line::after{width:100%}}
+.eff-loading-inner{text-align:center;width:min(84vw,400px)}
+.eff-loading-art{display:block;width:100%;height:auto;overflow:visible}
+.eff-loading-art .outline-draw{fill:none;stroke:#5f625e;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:560;stroke-dashoffset:560;animation:eff-draw 2.6s ease-in-out infinite}
+.eff-loading-art .detail-draw{fill:none;stroke:#ab9375;stroke-width:1.1;stroke-linecap:round;stroke-dasharray:250;stroke-dashoffset:250;animation:eff-detail 2.6s ease-in-out infinite}
+.eff-loading-art .detail-draw:nth-child(2){animation-delay:.16s}
+.eff-loading-label{margin:19px 0 0;font:600 10px/1.5 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#82715e}
+@keyframes eff-draw{0%{stroke-dashoffset:560;opacity:.25}55%,82%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:.25}}
+@keyframes eff-detail{0%,15%{stroke-dashoffset:250;opacity:.2}65%,82%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:.2}}
+@media(prefers-reduced-motion:reduce){.eff-loading{transition:none}.eff-loading-art .outline-draw,.eff-loading-art .detail-draw{animation:none;stroke-dashoffset:0}}
 </style>
 <script>
 (function(){
@@ -1517,7 +1519,7 @@ html.ios-safari body{overflow-x:visible}
 </script>
 <style>html:not(.eff-loading-start) .eff-loading{display:none}</style>
 </head>
-<body><div id="eff-loading" class="eff-loading" role="status" aria-label="Loading EFFICASE"><div class="eff-loading-inner"><img src="assets/7e77536cf1d5ab0d.png" alt="EFFICASE by SPICA"><div class="eff-loading-line" aria-hidden="true"></div><p class="eff-loading-label">Preparing your experience</p></div></div><noscript><style>.header,main,footer{display:none!important}.efficase-nojs{display:block!important}</style><div class="efficase-nojs" style="padding:35px;font:16px/1.6 Arial;color:#252b26;background:#f8f7f4;min-height:100vh"><h1>EFFICASE BY SPICA</h1><p>This interactive website needs JavaScript enabled in Safari. If you are using a file preview, open the hosted website in Safari instead.</p><p>Contact our design team: <a href="mailto:sales@efficasebyspica.com">sales@efficasebyspica.com</a></p></div></noscript>
+<body><div id="eff-loading" class="eff-loading" role="status" aria-label="Loading EFFICASE"><div class="eff-loading-inner"><svg class="eff-loading-art" viewBox="0 0 400 220" aria-hidden="true"><path class="outline-draw" d="M54 174V58L93 35H318L346 52V174H54 M54 58H318V174 M318 58L346 52 M93 35V58 M64 68H308V165H64Z"/><path class="detail-draw" d="M145 68V165 M226 68V165 M70 79H138V157H70 M152 79H219V157H152 M233 79H302V157H233 M131 110V125 M158 110V125 M213 110V125 M239 110V125"/><path class="detail-draw" d="M38 184H361 M38 180V188 M361 180V188 M64 197H336"/></svg><p class="eff-loading-label">Designing your space</p></div></div><noscript><style>.header,main,footer{display:none!important}.efficase-nojs{display:block!important}</style><div class="efficase-nojs" style="padding:35px;font:16px/1.6 Arial;color:#252b26;background:#f8f7f4;min-height:100vh"><h1>EFFICASE BY SPICA</h1><p>This interactive website needs JavaScript enabled in Safari. If you are using a file preview, open the hosted website in Safari instead.</p><p>Contact our design team: <a href="mailto:sales@efficasebyspica.com">sales@efficasebyspica.com</a></p></div></noscript>
 <header class="header">
 <a class="brand" href="#walkthrough" aria-label="Efficase by Spica home"><img width="150" height="52" alt="EFFICASE by SPICA — Home and Hospitality Furniture" fetchpriority="high" src="assets/7e77536cf1d5ab0d.png"></a>
 <nav class="nav" id="nav" aria-label="Main navigation">
