@@ -276,10 +276,11 @@ product('diningChairs',-3.95,-1.36,0,g=>{
  }
 });
 // Independent prayer corner, moved along the left wall toward the foyer so no dining chair sits in front.
+const poojaShutters=[];
 product('pooja',-5.71,.86,Math.PI/2,g=>{
  // Contemporary Indian shrine: walnut storage, a temple-inspired frame and brass jali.
  box(g,0,1.42,-.20,1.76,2.76,.14,M.ivory);
- cabinet(g,0,.40,.08,1.68,.68,.55,2,M.walnut,M.brass);
+ cabinet(g,0,.40,.08,1.68,.68,.55,4,M.walnut,M.brass);
  box(g,0,.77,.10,1.76,.06,.62,M.quartz);
  box(g,0,1.75,-.105,1.45,1.90,.05,M.ash);
  // Side jali panels, each with small diamond motifs.
@@ -303,6 +304,28 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
   cyl(g,side*.48,2.37,.25,.045,.075,.07,M.brass,24);
   sphere(g,side*.48,2.325,.25,.018,.018,.018,M.brass);
  }
+ // Hinged ivory lattice shutters, positioned at the outer frame.
+ const jaliIvory=mat('#e7ddca',.58,.02);
+ for(const side of [-1,1]){
+  const hinge=group(g,side*.75,0,.30);
+  const center=-side*.37, edge=-side*.72;
+  box(hinge,center,1.76,0,.74,.045,.035,jaliIvory);
+  box(hinge,center,.85,0,.74,.045,.035,jaliIvory);
+  for(const x of [0,edge])box(hinge,x,1.76,0,.04,1.84,.035,jaliIvory);
+  for(let row=0;row<8;row++){
+   const y=1.00+row*.21;
+   for(let col=0;col<3;col++){
+    const x=-side*(.12+col*.24),w=.095,h=.085,z=.024;
+    const d=[[x,y-h,z],[x-w,y,z],[x,y+h,z],[x+w,y,z],[x,y-h,z]];
+    for(let k=0;k<4;k++)rod(hinge,d[k],d[k+1],.006,jaliIvory);
+   }
+  }
+  box(hinge,edge+side*.07,1.48,.03,.018,.24,.025,M.brass);
+  poojaShutters.push({hinge,side});
+ }
+ // Ivory frame, inset shelf and warm-lit prayer niche.
+ box(g,0,2.57,.19,1.42,.09,.08,M.ivory);
+ for(const x of [-.72,.72])box(g,x,1.76,.20,.055,1.69,.08,M.ivory);
  // Compact prayer mat occupies the clear floor in front of the shrine, distinctly outside dining seating.
  rounded(g,0,.018,.93,1.12,.025,.90,.006,mat('#a89577',.96,0,fabricTex));
  // A simple raised plinth and two diyas frame the central idol.
@@ -1107,6 +1130,8 @@ function paint(now){
  productGroups.forEach(({id,g})=>{if(hidden.includes(id)||(id==='diningChairs'&&hidden.includes('dining'))||(id==='studyChair'&&hidden.includes('study')))g.visible=false;});
  entrance.visible=build>.05;entrance.scale.y=Math.max(.001,build);
  entryHinge.rotation.y=Math.PI*.50*ease((raw-3.08)/.55)*(1-ease((raw-3.72)/.25));
+ const shrineOpen=ease((raw-7.55)/.52)*(1-ease((raw-9.05)/.5));
+ poojaShutters.forEach(({hinge,side})=>{hinge.rotation.y=side*1.33*shrineOpen;});
  ceiling.visible=u>1.50;extras.visible=furniture>.85&&nearest!==13;windows.visible=build>.94&&cut<.1;
  rug.visible=furniture>.8;contacts.forEach(o=>o.visible=furniture>.9);
  plan.visible=raw>=1.15&&u<.82;ink.opacity=ease((raw-1.15)/.75)*(1-ease((u-.38)/.44));
@@ -1124,7 +1149,7 @@ function paint(now){
   if(aspect<.8 && (nearest===10 || nearest===11 || nearest===12 || nearest===13 || nearest===14 || nearest===15)){wallGroups.forEach(g=>g.visible=false);}
  }
  // Refresh shadows only when geometry, door position or cutaway visibility really changes.
- const stamp=[Math.round(towerBuild*8),raw<2?1:0,Math.round(build*10),Math.round(furniture*8),Math.round(cut*5),nearest,Math.round(entryHinge.rotation.y*3),wallGroups.map(g=>g.visible?'1':'0').join('')].join(':');
+ const stamp=[Math.round(towerBuild*8),raw<2?1:0,Math.round(build*10),Math.round(furniture*8),Math.round(cut*5),nearest,Math.round(entryHinge.rotation.y*3),Math.round(shrineOpen*4),wallGroups.map(g=>g.visible?'1':'0').join('')].join(':');
  if(stamp!==lastBuild){renderer.shadowMap.needsUpdate=true;lastBuild=stamp;}
  renderer.render(scene,camera);
  const active=Math.min(views.length-1, f>.52?j:i);
