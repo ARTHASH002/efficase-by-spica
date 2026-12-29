@@ -78,6 +78,8 @@ try{const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromEquirectang
 const hemi=new T.HemisphereLight(0xfff4e2,0x9d968a,.85);scene.add(hemi);
 const sun=new T.DirectionalLight(0xfff4e4,2.4);sun.position.set(-3,12,8);sun.castShadow=true;sun.shadow.mapSize.set(mobileGL?1024:2048,mobileGL?1024:2048);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.012;sun.shadow.bias=-.00015;scene.add(sun);
 const fill=new T.DirectionalLight(0xe2ecff,.9);fill.position.set(8,6,-5);scene.add(fill);
+const rim=new T.DirectionalLight(0xffd7a0,.55);rim.position.set(9,5,9);scene.add(rim);
+for(const [x,z] of [[-3.5,-2.5],[2.5,-2.5],[-3.5,2.2],[2.5,2.2]]){const l=new T.PointLight(0xffd2a1,4,5.5,2);l.position.set(x,2.55,z);scene.add(l);}
 // No zero-intensity point light is added to the renderer.
 function box(g,x,y,z,w,h,d,m){let o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
 function cyl(g,x,y,z,rt,rb,h,m,n=24){let o=new T.Mesh(new T.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
