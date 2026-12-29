@@ -483,16 +483,27 @@ product('island',-2.34,-3.18,0,g=>{
 });
 // Two overlapping sliding shutters on independent front/rear rails; loft is separate.
 const slideChampagne=mat('#ded5c9',.32,.045),slideTaupe=mat('#a19a91',.33,.065),slideProfile=mat('#70604c',.25,.68);
+let slidingDoor=null,slidingLight=null,slidingLightMat=null,hingedLight=null,hingedLightMat=null;
+const hingedDoors=[];
 product('wardrobe',2.20,-3.47,Math.PI/2,g=>{
- box(g,0,1.38,-.10,2.85,2.76,.58,M.ash);
- box(g,0,1.16,.201,2.79,2.20,.020,M.charcoal);
+ // Open interior is hidden by the front shutters until they slide.
+ box(g,0,1.15,-.35,2.85,2.28,.055,M.ash);
+ for(const x of [-1.39,0,1.39])box(g,x,1.15,-.08,.05,2.28,.57,M.ash);
+ for(const y of [.07,2.25])box(g,0,y,-.08,2.85,.05,.57,M.ash);
+ for(const y of [.55,1.10,1.65])box(g,-.70,y,-.08,1.34,.035,.52,M.ash);
+ box(g,.70,1.92,-.04,1.22,.025,.025,M.bronze);
+ for(const x of [.26,.49,.72,.95]){rod(g,[x,1.90,-.03],[x,1.80,-.03],.008,M.bronze);rounded(g,x,1.50,-.04,.14,.56,.05,.02,M.cloth);}
+ slidingLightMat=mat('#564b3d',.5,0,null,{emissive:0xffcf8c,emissiveIntensity:0});
+ box(g,0,2.19,.02,2.65,.018,.025,slidingLightMat);
+ slidingLight=new T.PointLight(0xffd7a1,0,2.2,2);slidingLight.position.set(0,1.95,.12);g.add(slidingLight);
  // The two doors physically overlap at the meeting stile, at different depths in the double channel.
  for(const [x,z,finish,hx] of [[-.686,.242,slideChampagne,-.12],[.686,.296,slideTaupe,.12]]){
-  box(g,x,1.158,z,1.43,2.12,.035,finish);
-  // Flush recessed finger-pull profile: narrow bronze lip with a shadowed grip.
-  box(g,hx,1.16,z+.0185,.044,.74,.004,slideProfile);
-  box(g,hx,1.16,z+.021,.025,.69,.004,M.charcoal);
-  box(g,hx-.017,1.16,z+.025,.009,.72,.008,M.bronze);
+  const door=group(g,x,0,z);door.userData.keepMoving=true;
+  box(door,0,1.158,0,1.43,2.12,.035,finish);
+  box(door,hx-x,1.16,.0185,.044,.74,.004,slideProfile);
+  box(door,hx-x,1.16,.021,.025,.69,.004,M.charcoal);
+  box(door,hx-x-.017,1.16,.025,.009,.72,.008,M.bronze);
+  if(x<0)slidingDoor=door;
  }
  // Distinct lower and upper aluminium double runners, with dark channel grooves.
  for(const y of [.077,2.241]){
@@ -525,17 +536,24 @@ const linenDoorTexture=canvasTex(256,256,(c,w,h)=>{
 const linenWarm=mat('#d8cfc5',.34,.04);
 const linenLight=mat('#6d756f',.27,.10);
 product('walkin',5.60,-3.30,-Math.PI/2,g=>{
- // A solid carcass sits immediately behind all three flush doors.
- box(g,0,1.38,-.04,2.76,2.76,.56,M.ash);
- box(g,0,1.20,.255,2.72,2.20,.025,M.charcoal);
+ // Shelves and hanging space sit behind individually hinged doors.
+ box(g,0,1.20,-.34,2.76,2.20,.045,M.ash);
+ for(const x of [-1.35,-.46,.46,1.35])box(g,x,1.20,-.05,.045,2.20,.57,M.ash);
+ for(const y of [.12,2.27])box(g,0,y,-.05,2.76,.05,.57,M.ash);
+ for(const y of [.58,1.10,1.62])for(const x of [-.91,.91])box(g,x,y,-.05,.85,.035,.52,M.ash);
+ box(g,0,1.96,-.03,.84,.025,.025,M.bronze);
+ for(const x of [-.27,-.09,.09,.27]){rod(g,[x,1.94,-.03],[x,1.85,-.03],.007,M.bronze);rounded(g,x,1.57,-.03,.13,.53,.045,.02,M.cloth);}
+ hingedLightMat=mat('#564b3d',.5,0,null,{emissive:0xffcf8c,emissiveIntensity:0});
+ box(g,0,2.20,.03,2.62,.018,.025,hingedLightMat);
+ hingedLight=new T.PointLight(0xffd7a1,0,2.2,2);hingedLight.position.set(0,1.94,.12);g.add(hingedLight);
  for(let i=0;i<3;i++){
-  const x=(i-1)*.91;
-  box(g,x,1.20,.281,.895,2.17,.040,i===1?linenLight:linenWarm);
-  // Slim bronze detail and fully attached pull on each closed shutter.
-  const hx=x+.31;
-  for(const yy of [.72,1.60])box(g,hx,yy,.31,.020,.023,.035,M.bronze);
-  box(g,hx,1.16,.338,.022,.92,.024,M.bronze);
-  box(g,x,.44,.307,.88,.055,.012,satinGreige);
+  const x=(i-1)*.91,hinge=group(g,x-.447,0,.281);hinge.userData.keepMoving=true;
+  box(hinge,.447,1.20,0,.895,2.17,.040,i===1?linenLight:linenWarm);
+  const hx=.757;
+  for(const yy of [.72,1.60])box(hinge,hx,yy,.029,.020,.023,.035,M.bronze);
+  box(hinge,hx,1.16,.057,.022,.92,.024,M.bronze);
+  box(hinge,.447,.44,.026,.88,.055,.012,satinGreige);
+  if(i!==1)hingedDoors.push(hinge);
  }
  box(g,0,2.52,.255,2.72,.46,.025,M.charcoal);
  for(let i=0;i<3;i++){
@@ -1112,8 +1130,8 @@ const views=[
  {title:'Modular kitchen',room:'Kitchen',desc:'Light sage-green base shutters, white upper cabinetry and subtle white accents.',pos:[-3.42,1.6,-.15],look:[-3.42,1.35,-4.54]},
  {title:'Kitchen island',room:'Kitchen',desc:'A white stone waterfall island with light sage-green shutters and brushed brass fittings.',pos:[-2.34,1.72,-.25],look:[-2.34,.95,-3.18]},
  {title:'Study table & library rack',room:'Workspace',desc:'A warm taupe and graphite study with champagne hardware, edge-pull drawers and an illuminated library rack.',pos:[1.25,1.62,-.83],look:[.65,1.40,-4.48],via:[[.65,1.7,-1.65]]},
- {title:'Sliding wardrobe + loft',room:'Bedroom',desc:'Two overlapping champagne and taupe sliding shutters on double tracks, with recessed bronze pulls and separate loft storage.',pos:[6.5,1.55,-3.47],look:[2.2,1.40,-3.47],via:[[1.8,1.7,-1.3]]},
- {title:'Walk-in wardrobe',room:'Bedroom',desc:'Closed satin champagne and muted olive shutters with statement bronze handles and matching lofts.',pos:[1.75,1.6,-3.3],look:[5.6,1.38,-3.3]},
+ {title:'Sliding wardrobe + loft',room:'Bedroom',desc:'Sliding shutters reveal softly lit storage as the view approaches.',pos:[6.5,1.55,-3.47],look:[2.2,1.40,-3.47],via:[[1.8,1.7,-1.3]]},
+ {title:'Walk-in wardrobe',room:'Bedroom',desc:'Hinged shutters open to reveal illuminated shelves and hanging storage.',pos:[1.75,1.6,-3.3],look:[5.6,1.38,-3.3]},
  {title:'Cot & side tables',room:'Bedroom',desc:'An upholstered cot concept with coordinated bedside storage.',pos:[4.15,1.7,.25],look:[4.15,1.10,-3.65]},
  {title:'Dressing unit',room:'Bedroom',desc:'An illuminated framed mirror, a floating drawer console and an upholstered stool.',pos:[5.55,1.55,-.85],look:[2.36,1.35,-.85]},
  {title:'Bathroom vanity',room:'Bathroom',desc:'A floating vanity with twin ceramic basins, brushed nickel taps and a lit mirror.',pos:[2.35,1.6,2.35],look:[5.53,1.40,2.35],via:[[2.8,1.7,1.1]]}
@@ -1221,6 +1239,14 @@ function paint(now){
  entrance.visible=build>.05;entrance.scale.y=Math.max(.001,build);
  entryHinge.rotation.y=Math.PI*.50*ease((raw-3.08)/.55)*(1-ease((raw-3.72)/.25));
  const shrineOpen=ease((raw-7.45)/.55)*(1-ease((raw-8.7)/.65));
+ const slideOpen=ease((raw-12.45)/.55)*(1-ease((raw-13.55)/.45));
+ const hingeOpen=ease((raw-13.45)/.55)*(1-ease((raw-14.55)/.45));
+ if(slidingDoor)slidingDoor.position.x=-.686-.34*slideOpen;
+ hingedDoors.forEach(hinge=>{hinge.rotation.y=-.52*hingeOpen;});
+ if(slidingLight)slidingLight.intensity=1.6*slideOpen;
+ if(hingedLight)hingedLight.intensity=1.6*hingeOpen;
+ if(slidingLightMat){slidingLightMat.emissiveIntensity=1.4*slideOpen;slidingLightMat.color.set(slideOpen>.08?'#f4d6a5':'#564b3d');}
+ if(hingedLightMat){hingedLightMat.emissiveIntensity=1.4*hingeOpen;hingedLightMat.color.set(hingeOpen>.08?'#f4d6a5':'#564b3d');}
  if(poojaLight)poojaLight.intensity=3.2*shrineOpen;
  if(poojaLightMaterial){poojaLightMaterial.emissiveIntensity=1.8*shrineOpen;poojaLightMaterial.color.set(shrineOpen>.1?'#f7dca8':'#42382b');}
  ceiling.visible=u>1.50;extras.visible=furniture>.85&&nearest!==13;windows.visible=build>.94&&cut<.1;
@@ -1240,7 +1266,7 @@ function paint(now){
   if(aspect<.8 && (nearest===10 || nearest===11 || nearest===12 || nearest===13 || nearest===14 || nearest===15)){wallGroups.forEach(g=>g.visible=false);}
  }
  // Refresh shadows only when geometry, door position or cutaway visibility really changes.
- const stamp=[Math.round(towerBuild*8),raw<2?1:0,Math.round(build*10),Math.round(furniture*8),Math.round(cut*5),nearest,Math.round(entryHinge.rotation.y*3),Math.round(shrineOpen*4),wallGroups.map(g=>g.visible?'1':'0').join('')].join(':');
+ const stamp=[Math.round(towerBuild*8),raw<2?1:0,Math.round(build*10),Math.round(furniture*8),Math.round(cut*5),nearest,Math.round(entryHinge.rotation.y*3),Math.round(shrineOpen*4),Math.round(slideOpen*4),Math.round(hingeOpen*4),wallGroups.map(g=>g.visible?'1':'0').join('')].join(':');
  if(stamp!==lastBuild){renderer.shadowMap.needsUpdate=true;lastBuild=stamp;}
  renderer.render(scene,camera);
  const active=Math.min(views.length-1, f>.52?j:i);
