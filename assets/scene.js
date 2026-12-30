@@ -135,9 +135,9 @@ const model=new T.Group();scene.add(model);
 const shell=group(model),wallGroups=[],productGroups=[];
 // Floor finishes are defined by room. Large, narrow grout joints stay subtle.
 const floorSlab=mat('#d3c8b9',.81);
-const floor=box(shell,0,-.15,0,12.4,.30,10.4,floorSlab);
-const edge=box(shell,0,-.32,0,12.55,.08,10.55,M.charcoal);
-const sub=box(shell,0,-.43,0,12.8,.14,10.8,M.ivory);
+const floor=box(shell,0,-.15,0,14,.30,11.5,floorSlab);
+const edge=box(shell,0,-.32,0,14.15,.08,11.65,M.charcoal);
+const sub=box(shell,0,-.43,0,14.35,.14,11.85,M.ivory);
 const finishLiving=mat('#f2ece2',.66,.015,stone('#f0eae1','#b9b2a8'));
 const finishKitchen=mat('#e1ded8',.68,.012,stone('#dedbd5','#a6a39c'));
 const finishBedroom=mat('#e8dfd2',.77,.012,stone('#e6ded3','#afa496'));
@@ -152,11 +152,10 @@ function floorArea(x,z,w,d,material,tileSize=1.0,tileDepth=tileSize){
  const joint=new T.LineSegments(geo,new T.LineBasicMaterial({color:'#958d82',transparent:true,opacity:.26,depthWrite:false}));
  shell.add(joint);
 }
-floorArea(-2.1,1.25,7.8,7.5,finishLiving,1.20);
-floorArea(-3.25,-3.75,5.5,2.5,finishKitchen,1.20,.60);
-floorArea(.65,-3.75,2.3,2.5,finishLiving,1.20);
-floorArea(3.9,-2.5,4.2,5,finishBedroom,1.00,.60);
-floorArea(3.9,2.5,4.2,5,finishBath,.90);
+floorArea(-2.75,0,8.5,11.5,finishLiving,1.20);
+floorArea(-4.2,-4.525,5.6,2.45,finishKitchen,1.20,.60);
+floorArea(4.25,-2.75,5.5,6,finishBedroom,1.00,.60);
+floorArea(4.25,3,5.5,5.5,finishBath,.90);
 // Cutaway walls keep the camera path open at doorways.
 for(const f of [finishLiving,finishKitchen,finishBedroom])f.color.multiply(new T.Color('#c4ab90'));
 const wallMeshes=[];
@@ -170,20 +169,16 @@ function wall(x,z,w,d,h=2.85){
  let g=group(shell,x,0,z);let o=box(g,0,h/2,0,w,h,d,finish);
  wallGroups.push(g);wallMeshes.push(o);return g;
 }
-wall(-2.15,-5,7.9,.18);wall(3.95,-5,4.3,.18);wall(-6,0,.18,10);wall(6,0,.18,10);
-wall(1.8,-3.65,.15,2.7);wall(1.8,.65,.15,1.6);wall(1.8,4,.15,2);
-wall(4.7,.15,2.6,.15);wall(-.5,-3.75,.15,2.5);
-wall(-.65,.1,4.5,.18); // media wall separates the living and dining zones
+// Walls follow the approved 14 m by 11.5 m concept plan.
+wall(0,-5.75,14,.18);wall(-7,0,.18,11.5);wall(7,0,.18,11.5);
+wall(1.5,-4.15,.15,3.2);wall(1.5,-.075,.15,2.85);wall(1.5,3.95,.15,3.35);
+wall(2.35,.25,1.7,.15);wall(5.625,.25,2.75,.15);wall(-1.4,-4.525,.15,2.45);
+const mediaWall=wall(-.70,-.20,3.50,.18);
 // Front entrance portal, window frames and glazed façade.
-// Continuous sill except at the actual clear foyer entrance.
-const entryX=-3.53, entryZ=4.94, doorWidth=1.10;
-wall(-5.06,5,1.88,.15,.30);wall(1.55,5,8.90,.15,.30);
-for(const x of [-5.72,-2.83,2.0,5.65]){let g=group(shell,x,0,5);box(g,0,1.42,0,.11,2.84,.15,M.bronze);wallGroups.push(g);}
+// Front entry remains in the foyer lane.
+const entryX=-4.45,entryZ=5.70,doorWidth=1.10;
+wall(-6.0,5.75,2.0,.15,.30);wall(1.05,5.75,11.9,.15,.30);
 const frames=group(shell);
-for(const [x,w] of [[-4.99,1.45],[3.8,3.6]]){
- box(frames,x,2.78,5,w,.09,.12,M.bronze);box(frames,x,.34,5,w,.06,.12,M.bronze);
- for(let j=1;j<3;j++)box(frames,x-w/2+w*j/3,1.56,5,.035,2.4,.09,M.bronze);
-}batch(frames);
 // A framed entrance door swings inward as the camera enters the foyer.
 const entrance=group(model);
 // The entry is in the foyer lane, completely outside the sofa footprint.
@@ -199,9 +194,9 @@ box(entryHinge,doorWidth/2,1.20,.043,doorWidth-.10,2.23,.012,M.greige);
 for(const x of [.09,doorWidth-.09])box(entryHinge,x,1.20,.054,.015,2.20,.013,M.bronze);
 box(entryHinge,doorWidth-.17,1.08,.075,.025,.36,.04,M.brass);
 const roof=group(shell);const roofMat=mat('#d5ccbd',.9,0,null,{transparent:true,opacity:1});
-box(roof,0,2.93,0,12.25,.17,10.25,roofMat);
+box(roof,0,2.93,0,14,.17,11.5,roofMat);
 const roofEdge=mat('#b6aa98',.8,0,null,{transparent:true,opacity:1});
-box(roof,0,3.03,0,12.32,.045,10.32,roofEdge);
+box(roof,0,3.03,0,14.10,.045,11.60,roofEdge);
 function product(id,x,z,yaw,make){let g=group(model,x,.015,z,yaw);make(g);const movable=g.children.filter(o=>o.userData.keepMoving);movable.forEach(o=>g.remove(o));batch(g);movable.forEach(o=>g.add(o));productGroups.push({id,g});return g;}
 const featureGreen=mat('#435d53',.38,.12);
 const featureIvory=mat('#d7d1c7',.48,.03);
@@ -324,7 +319,7 @@ product('dining',-4.00,-.72,0,g=>{
   c.fillStyle='#786c5e';c.beginPath();c.moveTo(0,h*.66);c.quadraticCurveTo(w*.27,h*.53,w*.53,h*.70);c.quadraticCurveTo(w*.78,h*.58,w,h*.68);c.lineTo(w,h);c.lineTo(0,h);c.fill();
  });
  const artMat=new T.MeshBasicMaterial({map:art,side:T.DoubleSide});
- const frame=group(g,1.65,1.85,.78,Math.PI);
+ const frame=group(mediaWall,-.65,1.85,-.13,Math.PI);
  box(frame,0,0,0,1.20,.88,.04,diningWood);
  const picture=new T.Mesh(new T.PlaneGeometry(1.10,.78),artMat);picture.position.z=.026;frame.add(picture);
 });
@@ -746,17 +741,17 @@ product('studyChair',.17,-3.80,Math.PI-.32,g=>{
  rounded(g,0,.79,-.225,.49,.43,.13,.065,M.taupe);
  for(const x of [-.19,.19])for(const z of [-.15,.15])rod(g,[x,.41,z],[x*1.15,.045,z*1.22],.017,studyMetal);
 });
-// Expand the architectural footprint while retaining the furniture's original dimensions.
-const layoutScale=1.28;model.scale.set(layoutScale,1,layoutScale);
-const wallAnchors={foyer:[-.43,0],pooja:[-.29,0],crockery:[-.35,0],kitchen:[0,-.46],wardrobe:[-.40,0],walkin:[.40,0],bed:[0,-1.16],dressing:[-.56,0],bath:[.47,0],study:[0,-.44],studyChair:[0,-.44],tv:[0,-.14]};
-productGroups.forEach(({id,g})=>{g.scale.x=g.scale.z=1/layoutScale;const a=wallAnchors[id];if(a){g.position.x+=a[0]*(1-1/layoutScale);g.position.z+=a[1]*(1-1/layoutScale);}});
+// Furniture coordinates come from the approved top-view plan.
+const layoutScale=1;
+const approvedPositions={foyer:[-6.57,4.15],pooja:[-6.71,1.225],crockery:[-6.65,-1.225],kitchen:[-3.88,-5.35],island:[-4.875,-3.56],dining:[-3.86,-1.355],diningChairs:[-3.86,-1.355],divider:[-2.58,.45],tv:[-.70,-.06],sofa:[-.575,4.30],livingTable:[-.57,2.31],wardrobe:[1.88,-4.125],walkin:[6.60,-4.125],bed:[3.875,-4.30],dressing:[1.90,-.95],bath:[6.55,2.35],study:[-.20,-5.14],studyChair:[-.095,-4.24]};
+productGroups.forEach(({id,g})=>{const p=approvedPositions[id];if(p)g.position.set(p[0],g.position.y,p[1]);if(id==='tv')g.scale.x=.80;});
 const rugMat=mat('#c8bba6',.98,0,fabricTex);
-const rug=box(model,-.85,.019,2.4,4.05,.022,2.55,rugMat);
+const rug=box(model,-.575,.019,2.85,4.05,.022,2.55,rugMat);
 function contact(x,z,w,d){
  let tex=contact.texture;if(!tex){tex=canvasTex(128,128,(c,W,H)=>{let r=c.createRadialGradient(W/2,H/2,4,W/2,H/2,W/2);r.addColorStop(0,'rgba(36,26,17,.36)');r.addColorStop(.55,'rgba(36,26,17,.16)');r.addColorStop(1,'rgba(36,26,17,0)');c.fillStyle=r;c.fillRect(0,0,W,H);});contact.texture=tex;}
  let o=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}));o.rotation.x=-Math.PI/2;o.position.set(x,.033,z);model.add(o);return o;
 }
-const contacts=[contact(-.90,3.45,3.9,1.8),contact(-.9,1.95,1.8,1.6),contact(-4.00,-.72,2.7,2.4),contact(-4.30,-3.35,2.4,1.3),contact(4.15,-3.49,2.7,3.0)];
+const contacts=[contact(-.575,4.30,3.9,1.8),contact(-.57,2.31,1.8,1.6),contact(-3.86,-1.355,2.7,2.4),contact(-4.875,-3.56,2.4,1.3),contact(3.875,-4.30,2.7,3.0)];
 // The plan is drawn from the same room envelope and product centres as the 3D scene.
 const points=[];
 function line(x,z,X,Z,y=.045){points.push(x,y,z,X,y,Z);}
@@ -764,14 +759,14 @@ function rect(x,z,w,d){line(x-w/2,z-d/2,x+w/2,z-d/2);line(x+w/2,z-d/2,x+w/2,z+d/
 const S=layoutScale;
 const scaledLine=(x,z,X,Z)=>line(x*S,z*S,X*S,Z*S);
 const scaledRect=(x,z,w,d)=>rect(x*S,z*S,w*S,d*S);
-scaledRect(0,0,12.4,10.4);
-scaledLine(-6,-5,6,-5);scaledLine(-6,-5,-6,5);scaledLine(6,-5,6,5);
-scaledLine(-6,5,entryX-doorWidth/2,5);scaledLine(entryX+doorWidth/2,5,6,5);
-for(const [x,z,w,d] of [[1.8,-3.65,.15,2.7],[1.8,.65,.15,1.6],[1.8,4,.15,2],[4.7,.15,2.6,.15],[-.5,-3.75,.15,2.5],[-.65,.1,4.5,.18]])scaledRect(x,z,w,d);
+scaledRect(0,0,14,11.5);
+scaledLine(-7,-5.75,7,-5.75);scaledLine(-7,-5.75,-7,5.75);scaledLine(7,-5.75,7,5.75);
+scaledLine(-7,5.75,entryX-doorWidth/2,5.75);scaledLine(entryX+doorWidth/2,5.75,7,5.75);
+for(const [x,z,w,d] of [[1.5,-4.15,.15,3.2],[1.5,-.075,.15,2.85],[1.5,3.95,.15,3.35],[2.35,.25,1.7,.15],[5.625,.25,2.75,.15],[-1.4,-4.525,.15,2.45],[-.70,-.20,3.50,.18]])scaledRect(x,z,w,d);
 function productCentre(id){const g=productGroups.find(p=>p.id===id).g;return [g.position.x*S,g.position.z*S];}
 function productRect(id,w,d,dx=0,dz=0){const [x,z]=productCentre(id);rect(x+dx,z+dz,w,d);}
 productRect('foyer',.78,2.65);productRect('pooja',.64,1.78);
-productRect('tv',4.35,.55);productRect('sofa',3.25,1.2);productRect('livingTable',1.5,1.2);
+productRect('tv',3.48,.55);productRect('sofa',3.25,1.2);productRect('livingTable',1.5,1.2);
 productRect('divider',.26,1.31);productRect('dining',2.18,1.06);
 productRect('crockery',.55,2.65);productRect('kitchen',3.90,.79,-.45,0);productRect('island',1.99,.83);
 productRect('wardrobe',.58,2.85);productRect('walkin',.58,2.85);productRect('bed',1.85,2.32);
@@ -789,7 +784,7 @@ const plan=new T.LineSegments(lineGeo,ink);scene.add(plan);
 const labelCanvas=canvasTex(512,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#544d43';c.font='500 36px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('CONCEPT FLOOR PLAN',w/2,h/2);});
 const label=new T.Mesh(new T.PlaneGeometry(2.2,.55),new T.MeshBasicMaterial({map:labelCanvas,transparent:true,depthWrite:false,toneMapped:false}));label.rotation.x=-Math.PI/2;label.position.set(0,.048,-6.08*layoutScale);scene.add(label);
 const planLabels=new T.Group();scene.add(planLabels);
-for(const [name,x,z] of [['KITCHEN',-3.4,-4.00],['DINING',-3.70,-1.07],['POOJA',-4.75,.86],['LIVING',-.5,2.72],['FOYER',-4.65,4.55],['BEDROOM',4.12,-2.0],['STUDY',.65,-3.15],['BATH',4.35,3.85]]){
+for(const [name,x,z] of [['KITCHEN',-3.0,-4.1],['DINING',-3.86,-1.355],['POOJA',-5.55,1.3],['LIVING',-.55,2.7],['FOYER',-5.7,4.8],['BEDROOM',4.2,-1.9],['STUDY',-.1,-3.45],['BATH',4.0,3.5]]){
  const tex=canvasTex(256,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#655d52';c.font='600 26px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(name,w/2,h/2);});
  const mesh=new T.Mesh(new T.PlaneGeometry(1.5,.375),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}));
  mesh.rotation.x=-Math.PI/2;mesh.position.set(x*layoutScale,.05,z*layoutScale);planLabels.add(mesh);
@@ -798,13 +793,13 @@ for(const [name,x,z] of [['KITCHEN',-3.4,-4.00],['DINING',-3.70,-1.07],['POOJA',
 // Product finishes and accessories are part of the same model throughout the journey.
 
 const extras=group(model);
-const bedWall=group(extras,4.14,0,-4.84);
+const bedWall=group(extras,3.875,0,-5.66);
 for(let i=0;i<7;i++)box(bedWall,-1.55+i*.515,1.45,0,.505,2.82,.08,i%3===0?M.greige:M.ash);
 box(bedWall,0,2.70,.05,3.64,.025,.035,M.glow);
-const bathWall=group(extras,5.89,0,2.3,-Math.PI/2);
+const bathWall=group(extras,6.89,0,2.35,-Math.PI/2);
 box(bathWall,0,1.46,0,3.9,2.86,.055,finishBath);
 for(let i=-2;i<=2;i++)box(bathWall,i*.76,1.46,.035,.009,2.8,.008,M.nickel);
-const shower=group(extras,4.9,0,4.08);
+const shower=group(extras,5.7,0,4.80);
 box(shower,0,.025,0,1.65,.045,1.45,M.marble);
 const clear=mat('#cadbd9',.12,.12,null,{transparent:true,opacity:.19,depthWrite:false,side:T.DoubleSide});
 box(shower,-.80,1.26,0,.016,2.46,1.45,clear);box(shower,-.80,1.26,-.70,.032,2.48,.032,M.nickel);
@@ -813,19 +808,19 @@ batch(extras);
 // A light-washed window façade gives the interior a consistent source of daylight.
 const ceiling=group(model);
 const ceilingMat=mat('#f1eee8',.95,0,null,{side:T.DoubleSide});
-const ceilingFace=new T.Mesh(new T.PlaneGeometry(11.9,9.9),ceilingMat);
+const ceilingFace=new T.Mesh(new T.PlaneGeometry(13.9,11.4),ceilingMat);
 ceilingFace.rotation.x=Math.PI/2;ceilingFace.position.y=2.84;ceilingFace.receiveShadow=false;ceiling.add(ceilingFace);
 // Smooth ceiling avoids distracting dark recessed fixtures.
 batch(ceiling);ceiling.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
 const windows=group(model);
-for(const z of [1.05,2.45,3.85]){
- box(windows,-5.89,1.65,z,.035,1.75,1.22,clear);
- for(const zz of [z-.62,z+.62])box(windows,-5.87,1.65,zz,.06,1.80,.035,M.bronze);
- for(const yy of [.75,2.55])box(windows,-5.87,yy,z,.06,.035,1.26,M.bronze);
+for(const z of [-4.6,-3.2,-1.8]){
+ box(windows,-6.89,1.65,z,.035,1.75,1.22,clear);
+ for(const zz of [z-.62,z+.62])box(windows,-6.87,1.65,zz,.06,1.80,.035,M.bronze);
+ for(const yy of [.75,2.55])box(windows,-6.87,yy,z,.06,.035,1.26,M.bronze);
 }
 batch(windows);
 // A low-rise residence shown in architectural linework.
-const tower=new T.Group();tower.scale.set(layoutScale,1,layoutScale);scene.add(tower);
+const tower=new T.Group();tower.scale.set(14/12.4,1,11.5/10.4);scene.add(tower);
 const towerInkPoints=[];
 function archLine(x,y,z,X,Y,Z){towerInkPoints.push(x,y,z,X,Y,Z);}
 function archBox(x,y,z,w,h,d){
@@ -846,7 +841,7 @@ for(let f=0;f<2;f++){
   for(let j=1;j<3;j++){const xx=x-w/2+w*j/3;archLine(xx,y+.34,5.10,xx,y+2.74,5.10);}
  }
  archBox(entryCenter,y+.04,5.04,entryWidth,2.70,.10);
- if(f===0)archBox(entryX,y+.04,5.04,doorWidth,2.40,.10);
+ if(f===0)archBox((entryX/(14/12.4)),y+.04,5.04,doorWidth,2.40,.10);
  for(const x of [-2.83,2.0])archLine(x,y+.05,5.1,x,y+2.77,5.1);
 }
 // The two-storey frontage uses a recessed upper balcony framed by a broad portal.
@@ -923,12 +918,12 @@ for(let f=0;f<2;f++){
 }
 // Slim vertical fins and a recessed timber feature ground the glazed facade.
 for(let i=0;i<9;i++)box(towerSolid,-5.45+i*.09,1.48,4.82,.026,2.60,.12,towerWood);
-box(towerSolid,entryX,1.20,4.97,doorWidth,2.38,.11,towerWood);
- for(const xx of [entryX-doorWidth/2-.045,entryX+doorWidth/2+.045])box(towerSolid,xx,1.20,5.02,.075,2.40,.12,towerMetal);
- box(towerSolid,entryX,2.42,5.02,doorWidth+.16,.08,.12,towerMetal);
- box(towerSolid,entryX,2.64,5.02,doorWidth+.16,.36,.12,towerWood);
- box(towerSolid,entryX,2.82,5.02,doorWidth+.16,.045,.12,towerMetal);
-box(towerSolid,entryX,2.51,4.96,1.25,.03,.10,towerLight);
+box(towerSolid,(entryX/(14/12.4)),1.20,4.97,doorWidth,2.38,.11,towerWood);
+ for(const xx of [(entryX/(14/12.4))-doorWidth/2-.045,(entryX/(14/12.4))+doorWidth/2+.045])box(towerSolid,xx,1.20,5.02,.075,2.40,.12,towerMetal);
+ box(towerSolid,(entryX/(14/12.4)),2.42,5.02,doorWidth+.16,.08,.12,towerMetal);
+ box(towerSolid,(entryX/(14/12.4)),2.64,5.02,doorWidth+.16,.36,.12,towerWood);
+ box(towerSolid,(entryX/(14/12.4)),2.82,5.02,doorWidth+.16,.045,.12,towerMetal);
+box(towerSolid,(entryX/(14/12.4)),2.51,4.96,1.25,.03,.10,towerLight);
 // Architectural landscape with separate stems, individual sculpted leaves and stone planters.
 // Use a local random sequence so the rest of the house is unchanged.
 let landscapeSeed=4721;
@@ -997,8 +992,8 @@ for(let i=0;i<landscapeLeaves.length;i++){
  const mesh=new T.Mesh(geo,[towerLandscape,towerLeafLight,towerLeafDark][i]);mesh.castShadow=true;mesh.receiveShadow=true;towerSolid.add(mesh);
 }
 // Separate limestone slabs and subtle bronze pathway lighting lead directly to the entry.
-for(let j=0;j<5;j++)box(towerSolid,entryX,-.245,5.47+j*.55,2.05,.065,.51,towerWalk);
-for(const x of [entryX-1.20,entryX+1.20])for(const z of [5.62,7.45]){
+for(let j=0;j<5;j++)box(towerSolid,(entryX/(14/12.4)),-.245,5.47+j*.55,2.05,.065,.51,towerWalk);
+for(const x of [(entryX/(14/12.4))-1.20,(entryX/(14/12.4))+1.20])for(const z of [5.62,7.45]){
  box(towerSolid,x,-.055,z,.075,.38,.075,towerMetal);box(towerSolid,x,.14,z,.083,.025,.083,towerLight);
 }
 // Corresponding finished upper portal, glazing and balcony, all contained in the plan outline.
@@ -1095,20 +1090,20 @@ const views=[
  {title:'Building comes to life',room:'Architecture',desc:'The architectural drawing becomes a dimensional residential building.',pos:[6.0,6.5,18.5],look:[0,2.8,0]},
  {title:'Floor plan',room:'Architecture',desc:'The same building footprint opens to reveal the room layout and product locations.',pos:[0,27.2,.0001],look:[0,0,0],up:[0,0,-1]},
  {title:'Building structure',room:'Architecture',desc:'The slab, walls and architectural openings rise from the plan.',pos:[13,12,16],look:[0,.6,0]},
- {title:'Foyer storage',room:'Foyer',desc:'A smoked-taupe shoe cabinet with an ivory and deep-green fluted feature.',pos:[-2.1,1.55,3.4],look:[-5.55,1.35,3.4],via:[[entryX,1.65,6.35],[entryX,1.65,4.05]]},
- {title:'TV unit',room:'Living',desc:'A charcoal media wall with fluted panels, brass reveals and floating cabinetry.',pos:[-.65,1.82,4.65],look:[-.65,1.40,.24],via:[[-3.25,1.85,4.3]]},
- {title:'Living divider',room:'Living',desc:'An open charcoal and walnut partition with champagne details and illuminated display shelves.',pos:[.40,1.72,2.80],look:[-2.75,1.40,1.75],via:[[-.25,1.76,3.55]]},
- {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-.90,2.20,1.42],look:[-4.00,.85,-.72],via:[[-1.80,2.08,1.65]]},
- {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-2.05,1.65,.86],look:[-5.65,1.36,.86],via:[[-3.48,1.65,.50]]},
- {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with a taupe drawer base.',pos:[-2.12,1.64,-1.45],look:[-5.65,1.43,-1.45],via:[[-2.25,1.68,-.80]]},
- {title:'Modular kitchen',room:'Kitchen',desc:'Light sage-green base shutters, white upper cabinetry and subtle white accents.',pos:[-3.42,1.6,-.15],look:[-3.42,1.35,-4.54]},
- {title:'Kitchen island',room:'Kitchen',desc:'A white stone waterfall island with light sage-green shutters and brushed brass fittings.',pos:[-2.10,1.85,-1.20],look:[-4.30,.95,-3.35]},
- {title:'Study table & library rack',room:'Workspace',desc:'A warm taupe and graphite study with champagne hardware, edge-pull drawers and an illuminated library rack.',pos:[1.25,1.62,-.83],look:[.65,1.40,-4.48],via:[[.65,1.7,-1.65]]},
- {title:'Sliding wardrobe + loft',room:'Bedroom',desc:'Sliding shutters reveal softly lit storage as the view approaches.',pos:[6.5,1.55,-3.47],look:[2.2,1.40,-3.47],via:[[1.8,1.7,-1.3]]},
- {title:'Walk-in wardrobe',room:'Bedroom',desc:'Hinged shutters open to reveal illuminated shelves and hanging storage.',pos:[1.75,1.6,-3.3],look:[5.6,1.38,-3.3]},
- {title:'Cot & side tables',room:'Bedroom',desc:'An upholstered cot concept with coordinated bedside storage.',pos:[4.15,1.7,.25],look:[4.15,1.10,-3.65]},
- {title:'Dressing unit',room:'Bedroom',desc:'An illuminated framed mirror, a floating drawer console and an upholstered stool.',pos:[5.55,1.55,-.85],look:[2.36,1.35,-.85]},
- {title:'Bathroom vanity',room:'Bathroom',desc:'A floating vanity with twin ceramic basins, brushed nickel taps and a lit mirror.',pos:[2.35,1.6,2.35],look:[5.53,1.40,2.35],via:[[2.8,1.7,1.1]]}
+ {title:'Foyer storage',room:'Foyer',desc:'A smoked-taupe shoe cabinet with an ivory and deep-green fluted feature.',pos:[-3.35,1.60,4.15],look:[-6.57,1.35,4.15],via:[[entryX,1.65,6.8],[entryX,1.65,4.65]]},
+ {title:'TV unit',room:'Living',desc:'A charcoal media wall with fluted panels, brass reveals and floating cabinetry.',pos:[-.70,1.78,3.15],look:[-.70,1.40,-.06],via:[[-3.15,1.75,3.7]]},
+ {title:'Living divider',room:'Living',desc:'An open charcoal and walnut partition with champagne details and illuminated display shelves.',pos:[-.45,1.72,2.75],look:[-2.58,1.40,.45],via:[[-.50,1.76,3.3]]},
+ {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-3.05,2.20,1.80],look:[-3.86,.85,-1.355],via:[[-3.05,1.98,2.15]]},
+ {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-3.50,1.65,1.225],look:[-6.71,1.36,1.225],via:[[-3.55,1.65,1.80]]},
+ {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with a taupe drawer base.',pos:[-3.30,1.64,-1.225],look:[-6.65,1.43,-1.225],via:[[-3.50,1.68,-.45]]},
+ {title:'Modular kitchen',room:'Kitchen',desc:'Light sage-green base shutters, white upper cabinetry and subtle white accents.',pos:[-3.90,1.65,-1.95],look:[-3.88,1.35,-5.35]},
+ {title:'Kitchen island',room:'Kitchen',desc:'A white stone waterfall island with light sage-green shutters and brushed brass fittings.',pos:[-2.60,1.90,-1.85],look:[-4.875,.95,-3.56]},
+ {title:'Study table & library rack',room:'Workspace',desc:'A warm taupe and graphite study with champagne hardware, edge-pull drawers and an illuminated library rack.',pos:[.10,1.62,-2.05],look:[-.20,1.40,-5.14],via:[[-.20,1.70,-2.65]]},
+ {title:'Sliding wardrobe + loft',room:'Bedroom',desc:'Sliding shutters reveal softly lit storage as the view approaches.',pos:[5.70,1.55,-4.125],look:[1.88,1.40,-4.125],via:[[1.75,1.7,-1.1]]},
+ {title:'Walk-in wardrobe',room:'Bedroom',desc:'Hinged shutters open to reveal illuminated shelves and hanging storage.',pos:[2.50,1.6,-4.125],look:[6.60,1.38,-4.125]},
+ {title:'Cot & side tables',room:'Bedroom',desc:'An upholstered cot concept with coordinated bedside storage.',pos:[3.875,1.7,-.55],look:[3.875,1.10,-4.30]},
+ {title:'Dressing unit',room:'Bedroom',desc:'An illuminated framed mirror, a floating drawer console and an upholstered stool.',pos:[5.00,1.55,-.95],look:[1.90,1.35,-.95]},
+ {title:'Bathroom vanity',room:'Bathroom',desc:'A floating vanity with twin ceramic basins, brushed nickel taps and a lit mirror.',pos:[3.20,1.6,2.35],look:[6.55,1.40,2.35],via:[[2.6,1.7,1.75]]}
 ];
 // Keep the walkthrough and its routes aligned with the enlarged room layout.
 views.forEach((v,i)=>{for(const p of [v.pos,v.look,...(v.via||[])]){p[0]*=layoutScale;p[2]*=layoutScale;}if(i===2)v.pos[1]*=layoutScale;});
@@ -1121,9 +1116,9 @@ function adjusted(i){
  const v=views[i],p=V(...v.pos),look=V(...v.look);
  if(i<2&&aspect<.8){p.sub(look).multiplyScalar(1.6).add(look);}
  if(i>=2&&i<4&&aspect<1.15){p.sub(look).multiplyScalar(Math.min(3.8,1.15/aspect)).add(look);}
- if(i===6&&aspect<.8){p.set(.65*layoutScale,1.72,3.15*layoutScale);return p;}
- if(i===9&&aspect<.8){p.set(-.55*layoutScale,1.62,-1.45*layoutScale);return p;}
- if(i===12&&aspect<.8){p.set(.80*layoutScale,1.66,-.48*layoutScale);return p;}
+ if(i===6&&aspect<.8){p.set(.05,1.72,3.50);return p;}
+ if(i===9&&aspect<.8){p.set(-2.35,1.62,-1.225);return p;}
+ if(i===12&&aspect<.8){p.set(.25,1.66,-1.45);return p;}
  if(i>=4&&aspect<.8){p.sub(look).multiplyScalar(i===8?1.4:(i===13||i===14||i===15)?1.5:1.85).add(look);}
  return p;
 }
@@ -1209,7 +1204,7 @@ function paint(now){
  productGroups.forEach(({g})=>{g.visible=furniture>.01;g.scale.y=Math.max(.001,furniture);});
  const nearest=Math.round(raw);
  const hidden={
-  4:['sofa'],5:['pooja','dining','crockery'],7:['pooja','kitchen','island','tv','sofa','livingTable'],8:['dining','crockery'],9:['dining','island','kitchen'],10:['crockery','dining','island','tv','divider','pooja'],11:['crockery','dining','tv','divider'],
+  4:['sofa'],5:['pooja','dining','crockery'],7:['tv'],8:[],9:['dining','island','kitchen'],10:['crockery','dining','island','tv','divider','pooja'],11:['crockery','dining','tv','divider'],
   13:['bed','walkin','dressing'],14:['bed','wardrobe','study','island'],15:['wardrobe','walkin'],16:['bed','wardrobe'],17:[]
  }[nearest]||[];
  productGroups.forEach(({id,g})=>{if(hidden.includes(id)||(id==='diningChairs'&&hidden.includes('dining'))||(id==='studyChair'&&hidden.includes('study')))g.visible=false;});
