@@ -9,13 +9,13 @@ function canvasTex(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t;
 }
-function grain(base,light,dark){return canvasTex(mobileGL?128:512,mobileGL?256:1024,(c,w,h)=>{
+function grain(base,light,dark){return canvasTex(mobileGL?256:512,mobileGL?512:1024,(c,w,h)=>{
  c.fillStyle=base;c.fillRect(0,0,w,h);
  for(let i=0;i<(mobileGL?400:4800);i++){let x=random()*w,y=random()*h,l=120+random()*h;c.strokeStyle=random()>.48?light:dark;c.globalAlpha=.045+random()*.13;c.lineWidth=.3+random()*1.6;c.beginPath();c.moveTo(x,y);
  for(let j=0;j<=12;j++){let yy=y+j*l/12;c.lineTo(x+Math.sin(yy*.009+x*.045)*2.8+Math.sin(yy*.023+x)*.7,yy)}c.stroke();}
  c.globalAlpha=1;
  });}
-function stone(base,vein){return canvasTex(mobileGL?256:768,mobileGL?256:768,(c,w,h)=>{
+function stone(base,vein){return canvasTex(mobileGL?384:768,mobileGL?384:768,(c,w,h)=>{
  c.fillStyle=base;c.fillRect(0,0,w,h);
  for(let i=0;i<(mobileGL?4000:65000);i++){c.fillStyle=random()>.5?'rgba(255,255,255,.055)':'rgba(48,39,30,.035)';c.fillRect(random()*w,random()*h,1+random()*2,1+random()*2);}
  for(let i=0;i<34;i++){let y=random()*h;c.strokeStyle=vein;c.globalAlpha=.05+random()*.13;c.lineWidth=.5+random()*3;c.beginPath();c.moveTo(-40,y);c.bezierCurveTo(w*.25,y-90,w*.65,y+100,w+40,y-45);c.stroke();}
@@ -24,9 +24,21 @@ function stone(base,vein){return canvasTex(mobileGL?256:768,mobileGL?256:768,(c,
 const oakTex=grain('#806b55','#e2caab','#35281e'),walnutTex=grain('#61412f','#be8860','#291912'),ashTex=grain('#b5a58a','#eee1c8','#665a46'),smokeTex=grain('#4f473c','#b5a38b','#24221f');
 const limestoneTex=stone('#ddd4c4','#8d8272'),quartzTex=stone('#d7c9b5','#88796a'),marbleTex=stone('#e5dfd2','#777975');
 const fabricTex=canvasTex(256,256,(c,w,h)=>{c.fillStyle='#cbc0ac';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=3)for(let x=0;x<w;x+=3){c.fillStyle=random()>.5?'rgba(255,255,255,.22)':'rgba(70,56,44,.12)';c.fillRect(x,y,2,2);}});
+// Keep edges sharp on high-density mobile screens while bounding GPU memory.
+const constrainedMobile=mobileGL&&((navigator.deviceMemory&&navigator.deviceMemory<=2)||!!navigator.connection?.saveData);
+function scenePixelRatio(w,h){
+ const pixels=Math.max(1,w*h), budget=mobileGL?1800000:4000000;
+ const limit=mobileGL?(constrainedMobile?1.2:1.6):1.35;
+ return Math.max(1,Math.min(devicePixelRatio||1,limit,Math.sqrt(budget/pixels)));
+}
 let renderer;
-try{renderer=new T.WebGLRenderer({antialias:!mobileGL,alpha:false,powerPreference:mobileGL?'low-power':'high-performance'});}catch(e){document.body.classList.add('fallback');return;}
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobileGL?1:1.35));renderer.outputColorSpace=T.SRGBColorSpace;
+const rendererOptions={antialias:!constrainedMobile,alpha:false,powerPreference:mobileGL?'default':'high-performance'};
+try{renderer=new T.WebGLRenderer(rendererOptions);}
+catch(firstError){
+ try{renderer=new T.WebGLRenderer({...rendererOptions,antialias:false});}
+ catch(secondError){document.body.classList.add('fallback');window.dispatchEvent(new Event('atelier-fallback'));return;}
+}
+renderer.setPixelRatio(scenePixelRatio(canvasHost.clientWidth||390,canvasHost.clientHeight||600));renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 canvasHost.append(renderer.domElement);
@@ -76,7 +88,7 @@ const env=canvasTex(512,256,(c,w,h)=>{
 env.mapping=T.EquirectangularReflectionMapping;
 try{const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(env).texture;pm.dispose();}catch(e){}
 const hemi=new T.HemisphereLight(0xfff4e2,0x9d968a,.85);scene.add(hemi);
-const sun=new T.DirectionalLight(0xfff4e4,2.4);sun.position.set(-3,12,8);sun.castShadow=true;sun.shadow.mapSize.set(mobileGL?512:2048,mobileGL?512:2048);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.012;sun.shadow.bias=-.00015;scene.add(sun);
+const sun=new T.DirectionalLight(0xfff4e4,2.4);sun.position.set(-3,12,8);sun.castShadow=true;sun.shadow.mapSize.set(mobileGL?(constrainedMobile?512:1024):2048,mobileGL?(constrainedMobile?512:1024):2048);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.012;sun.shadow.bias=-.00015;scene.add(sun);
 const fill=new T.DirectionalLight(0xe2ecff,.9);fill.position.set(8,6,-5);scene.add(fill);
 const rim=new T.DirectionalLight(0xffd7a0,.55);rim.position.set(9,5,9);scene.add(rim);
 // No zero-intensity point light is added to the renderer.
@@ -1130,12 +1142,13 @@ const up=V(0,1,0),tmpMat=new T.Matrix4(),q1=new T.Quaternion(),q2=new T.Quaterni
 function quat(pos,look,upv){return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(pos,look,upv));}
 function adjusted(i){
  const v=views[i],p=V(...v.pos),look=V(...v.look);
- if(i<2&&aspect<.8){p.sub(look).multiplyScalar(1.6).add(look);}
- if(i>=2&&i<4&&aspect<1.15){p.sub(look).multiplyScalar(Math.min(3.8,1.15/aspect)).add(look);}
- if(i===6&&aspect<.8){p.set(.05,1.72,3.50);return p;}
- if(i===9&&aspect<.8){p.set(-2.35,1.62,-1.225);return p;}
- if(i===12&&aspect<.8){p.set(.25,1.66,-1.45);return p;}
- if(i>=4&&aspect<.8){p.sub(look).multiplyScalar(i===8?1.4:(i===13||i===14||i===15)?1.5:1.85).add(look);}
+ if(i<2&&aspect<1){p.sub(look).multiplyScalar(Math.max(1,Math.min(2.2,1.05/aspect))).add(look);}
+ if(i===2&&aspect<1.15){p.sub(look).multiplyScalar(Math.max(1,Math.min(2.5,.82/aspect))).add(look);}
+ if(i===3&&aspect<1.15){p.sub(look).multiplyScalar(Math.max(1,Math.min(2,.90/aspect))).add(look);}
+ if(i===6&&aspect<1){p.set(.05,1.72,3.50);return p;}
+ if(i===9&&aspect<1){p.set(-2.35,1.62,-1.225);return p;}
+ if(i===12&&aspect<1){p.set(.25,1.66,-1.45);return p;}
+ if(i>=4&&mobileGL){let fit=aspect<1?Math.max(1,Math.min(1.6,.95/aspect)):1;if(i===5&&aspect<1)fit*=1.10;if(i===10)fit*=aspect<1?1.38:1.30;if(aspect>=1){if(i===4||i===5||i===6)fit*=1.08;if(i===7)fit*=1.40;if(i===8)fit*=1.48;if(i===16)fit*=1.22;}p.sub(look).multiplyScalar(fit).add(look);}
  return p;
 }
 function rebuildPaths(){
@@ -1174,7 +1187,7 @@ function resize(){
  if(document.getElementById('homePage')?.hidden||canvasHost.clientWidth<2||canvasHost.clientHeight<2)return;
  const w=Math.max(1,canvasHost.clientWidth),h=Math.max(1,canvasHost.clientHeight);
  if(w===viewportW&&h===viewportH&&cameraPositions.length)return;
- viewportW=w;viewportH=h;aspect=w/h;renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobileGL?1:1.35));renderer.setSize(w,h,false);camera.aspect=aspect;camera.fov=aspect<.8?62:40;
+ viewportW=w;viewportH=h;aspect=w/h;renderer.setPixelRatio(scenePixelRatio(w,h));renderer.setSize(w,h,false);camera.aspect=aspect;camera.fov=aspect<.8?62:40;
  camera.updateProjectionMatrix();rebuildPaths();request();
 }
 function request(){if(document.getElementById('homePage')?.hidden||document.hidden||(window.effLite&&window.efficasePreview))return;if(!raf)raf=requestAnimationFrame(paint);}
