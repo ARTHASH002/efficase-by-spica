@@ -550,19 +550,22 @@ product('walkin',5.60,-3.30,-Math.PI/2,g=>{
  box(g,0,2.20,.03,2.62,.018,.025,hingedLightMat);
  hingedLight=new T.PointLight(0xffd7a1,0,2.2,2);hingedLight.position.set(0,1.94,.12);g.add(hingedLight);
  for(let i=0;i<3;i++){
-  const x=(i-1)*.91,hinge=group(g,x-.447,0,.281);hinge.userData.keepMoving=true;
-  box(hinge,.447,1.20,0,.895,2.17,.040,i===1?linenLight:linenWarm);
-  const hx=.757;
+  // Left leaf hinges on the left; the centre leaf hinges on the right.
+  // Their handles sit on their free edges. The right leaf stays closed.
+  const x=(i-1)*.91,rightHinge=i===1;
+  const hinge=group(g,x+(rightHinge?.447:-.447),0,.281);hinge.userData.keepMoving=true;
+  const panelX=rightHinge?-.447:.447,hx=rightHinge?-.757:.757;
+  box(hinge,panelX,1.20,0,.895,2.17,.040,i===1?linenLight:linenWarm);
   for(const yy of [.72,1.60])box(hinge,hx,yy,.029,.020,.023,.035,M.bronze);
   box(hinge,hx,1.16,.057,.022,.92,.024,M.bronze);
-  box(hinge,.447,.44,.026,.88,.055,.012,satinGreige);
-  if(i!==1)hingedDoors.push(hinge);
+  box(hinge,panelX,.44,.026,.88,.055,.012,satinGreige);
+  if(i<2)hingedDoors.push({hinge,direction:rightHinge?1:-1});
  }
  box(g,0,2.52,.255,2.72,.46,.025,M.charcoal);
  for(let i=0;i<3;i++){
   const x=(i-1)*.91;
   box(g,x,2.52,.281,.895,.438,.040,i===1?linenLight:linenWarm);
-  const hx=x+.31;
+  const hx=x+(i===1?-.31:.31);
   for(const yy of [2.44,2.60])box(g,hx,yy,.31,.014,.014,.028,M.bronze);
   box(g,hx,2.52,.338,.018,.20,.020,M.bronze);
  }
@@ -1219,7 +1222,7 @@ function paint(now){
  const hingeOpen=activeWardrobe===14?wardrobeProgress:ease((raw-13.45)/.55)*(1-ease((raw-14.5)/.5));
  // Only the rear panel moves, sliding behind the stationary front panel.
  if(slidingDoor)slidingDoor.position.x=-.686+.66*slideOpen;
- hingedDoors.forEach(hinge=>{hinge.rotation.y=-.72*hingeOpen;});
+ hingedDoors.forEach(({hinge,direction})=>{hinge.rotation.y=direction*.72*hingeOpen;});
  if(slidingLight)slidingLight.intensity=.42*slideOpen;
  if(hingedLight)hingedLight.intensity=.42*hingeOpen;
  if(slidingLightMat){slidingLightMat.emissiveIntensity=.65*slideOpen;slidingLightMat.color.set(slideOpen>.08?'#e5cfaf':'#564b3d');}
