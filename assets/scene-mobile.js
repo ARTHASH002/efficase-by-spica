@@ -1126,8 +1126,8 @@ const views=[
  {title:'Floor plan',room:'Architecture',desc:'The same building footprint opens to reveal the room layout and product locations.',pos:[0,27.2,.0001],look:[0,0,0],up:[0,0,-1]},
  {title:'Building structure',room:'Architecture',desc:'The slab, walls and architectural openings rise from the plan.',pos:[13,12,16],look:[0,.6,0]},
  {title:'Foyer storage',room:'Foyer',desc:'A smoked-taupe shoe cabinet with an ivory and deep-green fluted feature.',pos:[-2.1,1.55,3.4],look:[-5.55,1.35,3.4],via:[[entryX,1.65,6.35],[entryX,1.65,4.05]]},
- {title:'TV unit',room:'Living',desc:'A charcoal media wall with fluted panels, brass reveals and floating cabinetry.',pos:[-.65,1.75,4.15],look:[-.65,1.40,.24],via:[[-3.25,1.85,4.3]]},
- {title:'Living divider',room:'Living',desc:'An open charcoal and walnut partition with champagne details and illuminated display shelves.',pos:[-2.72,1.72,3.45],look:[-3.55,1.40,.78],via:[[-2.65,1.75,3.70]]},
+ {title:'TV unit',room:'Living',desc:'A charcoal media wall with fluted panels, brass reveals and floating cabinetry.',pos:[-.65,1.82,4.65],look:[-.65,1.40,.24],via:[[-3.25,1.85,4.3]]},
+ {title:'Living divider',room:'Living',desc:'An open charcoal and walnut partition with champagne details and illuminated display shelves.',pos:[-3.00,1.72,3.72],look:[-3.55,1.40,.78],via:[[-2.65,1.75,3.70]]},
  {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-.90,2.20,1.42],look:[-3.95,.85,-.82],via:[[-1.80,2.08,1.65]]},
  {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-2.05,1.65,.86],look:[-5.65,1.36,.86],via:[[-3.48,1.65,.50]]},
  {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with a taupe drawer base.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
@@ -1237,7 +1237,7 @@ function paint(now){
  productGroups.forEach(({g})=>{g.visible=furniture>.01;g.scale.y=Math.max(.001,furniture);});
  const nearest=Math.round(raw);
  const hidden={
-  4:['sofa'],7:['pooja','kitchen','island','tv','divider','sofa','livingTable'],8:['dining','crockery','divider'],9:['dining','island','kitchen','divider'],10:['crockery','dining','island','tv','divider','pooja'],11:['crockery','dining','tv','divider'],
+  4:['sofa'],5:['divider','pooja','dining','crockery'],6:['tv','pooja'],7:['pooja','kitchen','island','tv','divider','sofa','livingTable'],8:['dining','crockery','divider'],9:['dining','island','kitchen','divider'],10:['crockery','dining','island','tv','divider','pooja'],11:['crockery','dining','tv','divider'],
   13:['bed','walkin','dressing'],14:['bed','wardrobe','study','island'],15:['wardrobe','walkin'],16:['bed','wardrobe'],17:[]
  }[nearest]||[];
  productGroups.forEach(({id,g})=>{if(hidden.includes(id)||(id==='diningChairs'&&hidden.includes('dining'))||(id==='studyChair'&&hidden.includes('study')))g.visible=false;});
