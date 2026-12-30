@@ -1902,7 +1902,7 @@ document.getElementById('erDownload').onclick=()=>{const u=URL.createObjectURL(n
  let boot;
  window.efficaseStartScene=()=>boot??=(async()=>{
  try{for(const name of (window.effLite?['three','loader','scene-mobile']:['three','loader','scene']))await new Promise((resolve,reject)=>{
- const tag=document.createElement('script');const timer=setTimeout(()=>{tag.remove();reject(new Error('Scene resource took too long to load'));},20000);tag.onload=()=>{clearTimeout(timer);resolve()};tag.onerror=e=>{clearTimeout(timer);reject(e)};tag.src='assets/'+name+'.js?v='+(name==='scene-mobile'?'4':'3');document.head.appendChild(tag)});
+ const tag=document.createElement('script');const timer=setTimeout(()=>{tag.remove();reject(new Error('Scene resource took too long to load'));},20000);tag.onload=()=>{clearTimeout(timer);resolve()};tag.onerror=e=>{clearTimeout(timer);reject(e)};tag.src='assets/'+name+'.js?v='+(name==='scene-mobile'?'5':'3');document.head.appendChild(tag)});
  const ready=!!window.atelierScene;window.efficaseSceneFailed=!ready;if(!ready)window.dispatchEvent(new Event('atelier-fallback'));return ready}catch(err){window.efficaseSceneFailed=true;document.body.classList.add('fallback');window.dispatchEvent(new Event('atelier-fallback'));console.error(err);return false}
  })();
  function homeHash(){return window.efficaseRouteKey?.()==='home'&&!document.getElementById('homePage')?.hidden;}

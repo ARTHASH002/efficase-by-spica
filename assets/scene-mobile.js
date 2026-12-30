@@ -1099,6 +1099,51 @@ if(window.GLTFLoader&&!mobileGL){
   const decor=group(model,-.75,.47,1.95);decor.add(o);
  });
 }
+// Load the same detailed furniture used on desktop only as the relevant views approach.
+const mobileFurniture={chair:false,bed:false};
+function loadMobileFurniture(kind){
+ if(!mobileGL||!window.GLTFLoader||mobileFurniture[kind])return;
+ mobileFurniture[kind]=true;
+ new window.GLTFLoader().load('assets/'+(kind==='chair'?'furniture-chair.glb':'furniture-bed.glb'),gltf=>{
+  const obj=gltf.scene,axis=kind==='chair'?'y':'z',target=kind==='chair'?.92:2.30;
+  let bounds=new T.Box3().setFromObject(obj),size=bounds.getSize(new T.Vector3());
+  obj.scale.setScalar(target/Math.max(size[axis],.001));obj.updateMatrixWorld(true);
+  bounds.setFromObject(obj);const center=bounds.getCenter(new T.Vector3());
+  obj.position.set(-center.x,-bounds.min.y,-center.z);
+  obj.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;}});
+  if(kind==='chair'){
+   const study=productGroups.find(p=>p.id==='studyChair').g;
+   const dining=productGroups.find(p=>p.id==='diningChairs').g;
+   study.clear();study.add(obj.clone(true));dining.clear();
+   for(const x of [-.75,0,.75])for(const z of [-.88,.88]){
+    const chair=group(dining,x,0,z,z>0?Math.PI:0);chair.add(obj.clone(true));
+   }
+  }else{
+   // Match the warm upholstered finish used for the desktop cot.
+   obj.traverse(node=>{
+    const old=node.material&&node.material.map;
+    if(!old||!old.image)return;
+    try{
+     const c=document.createElement('canvas');c.width=old.image.width;c.height=old.image.height;
+     const ctx=c.getContext('2d');ctx.drawImage(old.image,0,0);
+     const d=ctx.getImageData(0,0,c.width,c.height),p=d.data;
+     for(let i=0;i<p.length;i+=4){const hi=Math.max(p[i],p[i+1],p[i+2]),lo=Math.min(p[i],p[i+1],p[i+2]),l=(hi+lo)/2;if(hi-lo<32&&l>45&&l<195){const k=l/140;p[i]=Math.min(255,190*k);p[i+1]=Math.min(255,166*k);p[i+2]=Math.min(255,143*k);}}
+     ctx.putImageData(d,0,0);const texture=old.clone();texture.source=new T.CanvasTexture(c).source;texture.needsUpdate=true;
+     node.material=node.material.clone();node.material.map=texture;
+    }catch(err){console.warn('Unable to adjust cot texture',err);}
+   });
+   const parent=productGroups.find(p=>p.id==='bed').g;
+   parent.clear();parent.add(obj);
+   for(const x of [-1.28,1.28]){
+    cabinet(parent,x,.31,-.85,.54,.48,.49,2,M.ash,M.bronze);
+    box(parent,x,.57,-.85,.58,.045,.53,finishLiving);
+    cyl(parent,x,.70,-.85,.07,.10,.22,M.brass);
+    cyl(parent,x,.87,-.85,.13,.17,.18,bedIvory);
+   }
+  }
+  renderer.shadowMap.needsUpdate=true;request();
+ },undefined,err=>{console.warn('Unable to load mobile furniture',kind,err);});
+}
 // Load the same Ganesha statue used by the desktop scene when it is available.
 if(window.GLTFLoader){
  const loader=new window.GLTFLoader();
@@ -1196,6 +1241,8 @@ function paint(now){
  raf=0;if(document.getElementById('homePage')?.hidden||document.hidden||(window.effLite&&window.efficasePreview))return;
  const intro=motion.matches?1:ease((now-initial)/2500);
  const raw=motion.matches?Math.round(progress*(views.length-1)):progress*(views.length-1),i=Math.min(views.length-1,Math.floor(raw)),j=Math.min(views.length-1,i+1),f=raw-i;
+ if(raw>=5.5)loadMobileFurniture('chair');
+ if(raw>=13.5)loadMobileFurniture('bed');
  const u=raw-2;
  const t=motion.matches?(f>.5?1:0):ease(f/.70);
  const pos=i===j?cameraPositions[i]:paths[i].getPointAt(t);
