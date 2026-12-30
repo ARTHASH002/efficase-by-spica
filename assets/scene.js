@@ -296,7 +296,7 @@ product('divider',-2.75,1.75,Math.PI/2,g=>{
  for(let j=0;j<3;j++)box(g,.32,.51+j*.037,.01,.27-.02*j,.031,.16-.012*j,[M.ivory,M.smoke,M.ash][j]);
  const bowl=new T.Mesh(new T.LatheGeometry([[0,0],[.043,0],[.079,.023],[.103,.064],[.095,.064],[.07,.035],[.03,.018],[0,.018]].map(([r,h])=>new T.Vector2(r,h)),32),M.brass);bowl.position.set(.36,1.965,.01);bowl.castShadow=true;g.add(bowl);
 });
-product('dining',-3.95,-.82,0,g=>{
+product('dining',-4.00,-.72,0,g=>{
  // Rectangular stone dining table and coordinated timber supports.
  const diningWood=mat('#665044',.42,.035),edge=mat('#a98a65',.36,.52);
  const diningStone=mat('#ffffff',.45,.02,stone('#d9c9b5','#b6a08b'));
@@ -324,12 +324,12 @@ product('dining',-3.95,-.82,0,g=>{
   c.fillStyle='#786c5e';c.beginPath();c.moveTo(0,h*.66);c.quadraticCurveTo(w*.27,h*.53,w*.53,h*.70);c.quadraticCurveTo(w*.78,h*.58,w,h*.68);c.lineTo(w,h);c.lineTo(0,h);c.fill();
  });
  const artMat=new T.MeshBasicMaterial({map:art,side:T.DoubleSide});
- const frame=group(g,-1.92,1.85,-.72,Math.PI/2);
+ const frame=group(g,1.65,1.85,.608,Math.PI);
  box(frame,0,0,0,1.20,.88,.04,diningWood);
  const picture=new T.Mesh(new T.PlaneGeometry(1.10,.78),artMat);picture.position.z=.026;frame.add(picture);
 });
 // Seating is staging furniture, grouped independently for replacement.
-product('diningChairs',-3.95,-.82,0,g=>{
+product('diningChairs',-4.00,-.72,0,g=>{
  for(const x of [-.75,0,.75])for(const z of [-.83,.83]){
   for(const dx of [-.17,.17])for(const dz of [-.15,.15])cyl(g,x+dx,.22,z+dz,.024,.022,.44,M.bronze,10);
   rounded(g,x,.48,z,.46,.13,.45,.05,M.taupe);rounded(g,x,.72,z+Math.sign(z)*.18,.46,.42,.10,.045,M.cloth);
@@ -399,7 +399,7 @@ product('pooja',-5.71,.86,Math.PI/2,g=>{
   cyl(g,x,1.35,.14,.06,.045,.04,M.brass,20);
  }
 });
-product('crockery',-4.25,-2.57,0,g=>{
+product('crockery',-5.65,-1.45,Math.PI/2,g=>{
  // Four bronze-framed glazed display bays over a taupe base.
  const taupe=mat('#a99989',.46,.025),darkWood=mat('#493428',.5,.02);
  const frame=mat('#3f342b',.36,.35),trim=mat('#a98a5f',.32,.62);
@@ -481,7 +481,7 @@ product('kitchen',-3.42,-4.54,0,g=>{
  }
  box(g,-.45,.08,.38,3.78,.14,.035,M.charcoal);
 });
-product('island',-2.34,-3.18,0,g=>{
+product('island',-4.30,-3.35,0,g=>{
  cabinet(g,0,.45,0,1.82,.82,.70,3,kitchenGreen,M.brass);box(g,0,.91,0,1.99,.09,.83,M.quartz);
  for(const x of [-.96,.96])box(g,x,.47,0,.07,.89,.82,M.quartz);
  box(g,-.34,.964,0,.52,.016,.40,M.nickel);
@@ -752,7 +752,7 @@ function contact(x,z,w,d){
  let tex=contact.texture;if(!tex){tex=canvasTex(128,128,(c,W,H)=>{let r=c.createRadialGradient(W/2,H/2,4,W/2,H/2,W/2);r.addColorStop(0,'rgba(36,26,17,.36)');r.addColorStop(.55,'rgba(36,26,17,.16)');r.addColorStop(1,'rgba(36,26,17,0)');c.fillStyle=r;c.fillRect(0,0,W,H);});contact.texture=tex;}
  let o=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}));o.rotation.x=-Math.PI/2;o.position.set(x,.033,z);model.add(o);return o;
 }
-const contacts=[contact(-.90,3.45,3.9,1.8),contact(-.9,1.95,1.8,1.6),contact(-3.95,-1.36,2.7,2.4),contact(-2.34,-3.18,2.4,1.3),contact(4.15,-3.49,2.7,3.0)];
+const contacts=[contact(-.90,3.45,3.9,1.8),contact(-.9,1.95,1.8,1.6),contact(-4.00,-.72,2.7,2.4),contact(-4.30,-3.35,2.4,1.3),contact(4.15,-3.49,2.7,3.0)];
 // Architectural plan and dimension lines are drawn on the floor before the shell rises.
 const points=[];
 function line(x,z,X,Z,y=.045){points.push(x,y,z,X,y,Z);}
@@ -760,7 +760,7 @@ function rect(x,z,w,d){line(x-w/2,z-d/2,x+w/2,z-d/2);line(x+w/2,z-d/2,x+w/2,z+d/
 rect(0,0,12.4,10.4);
 line(-6,-5,6,-5);line(-6,-5,-6,5);line(6,-5,6,5);
 line(-6,5,entryX-doorWidth/2,5);line(entryX+doorWidth/2,5,6,5);
-for(const [x,z,w,d] of [[1.8,-3.65,.15,2.7],[1.8,.65,.15,1.6],[1.8,4,.15,2],[4.7,.15,2.6,.15],[-.5,-3.75,.15,2.5],[-.65,.1,4.5,.18],[-2.75,1.75,.26,1.31],[-5.57,3.4,.6,2.65],[-5.71,.86,.62,1.78],[-4.78,.86,.90,1.12],[-.90,3.45,3.25,1.2],[-.9,1.95,1.5,1.2],[-3.95,-.82,2.18,1.06],[-4.25,-2.57,2.65,.55],[-3.42,-4.54,4.75,.72],[-2.34,-3.18,1.99,.83],[4.15,-3.49,1.85,2.32],[5.53,2.35,.6,2.2]])rect(x,z,w,d);
+for(const [x,z,w,d] of [[1.8,-3.65,.15,2.7],[1.8,.65,.15,1.6],[1.8,4,.15,2],[4.7,.15,2.6,.15],[-.5,-3.75,.15,2.5],[-.65,.1,4.5,.18],[-2.75,1.75,.26,1.31],[-5.57,3.4,.6,2.65],[-5.71,.86,.62,1.78],[-4.78,.86,.90,1.12],[-.90,3.45,3.25,1.2],[-.9,1.95,1.5,1.2],[-4.00,-.72,2.18,1.06],[-5.65,-1.45,.55,2.65],[-3.42,-4.54,4.75,.72],[-4.30,-3.35,1.99,.83],[4.15,-3.49,1.85,2.32],[5.53,2.35,.6,2.2]])rect(x,z,w,d);
 line(-6.2,-5.7,6.2,-5.7);line(-6.8,-5.2,-6.8,5.2);
 for(const x of [-6.2,6.2]){line(x,-5.9,x,-5.3);line(x-.12,-5.82,x+.12,-5.58);}
 for(const z of [-5.2,5.2]){line(-7,-.0+z,-6.4,z);line(-6.92,z-.12,-6.68,z+.12);}
@@ -774,11 +774,11 @@ door(-.5,-2.5,.86,0,Math.PI/2);
 door(3.0,.15,.88,0,Math.PI/2);
 // Cabinet fronts and sliding tracks
 for(let i=1;i<6;i++){let x=-3.42-4.75/2+i*4.75/6;line(x,-4.9,x,-4.18);}
-for(let i=1;i<4;i++){let x=-4.25-2.65/2+i*2.65/4;line(x,-2.84,x,-2.30);}
+for(let i=1;i<4;i++){let z=-1.45-2.65/2+i*2.65/4;line(-5.925,z,-5.375,z);}
 for(let i=1;i<3;i++){let z=3.4-2.65/2+i*2.65/3;line(-5.87,z,-5.27,z);}
 rect(-3.9,-4.55,.76,.42);
 for(const x of [-4.1,-3.75])for(const z of [-4.65,-4.43])arc(x,z,.085,0,Math.PI*2,14);
-rect(-2.68,-3.18,.43,.34);
+rect(-4.64,-3.35,.43,.34);
 for(let i=1;i<4;i++){let x=-.65-4.5/2+i*4.5/4;line(x,.01,x,.19);}
 // Individual open partition fins and display bay in plan.
 for(let k=0;k<5;k++)rect(-2.75,2.28-k*.112,.17,.060);
@@ -788,7 +788,7 @@ rect(-.90,3.88,3.02,.22);
 for(const x of [-1.93,-.90,.13])rect(x,3.40,.93,.78);
 for(const x of [-2.25,-1.93])arc(x,3.9,.06,0,Math.PI*2,12);
 arc(-.9,1.95,.70,0,Math.PI*2,40);
-for(const x of [-4.70,-3.95,-3.20])for(const z of [-1.65,.01]){rect(x,z,.46,.45);line(x-.22,z+Math.sign(z+.82)*.15,x+.22,z+Math.sign(z+.82)*.15);}
+for(const x of [-4.75,-4.00,-3.25])for(const z of [-1.55,.11]){rect(x,z,.46,.45);line(x-.22,z+Math.sign(z+.72)*.15,x+.22,z+Math.sign(z+.72)*.15);}
 for(const x of [3.42,4.17,4.92])rect(x,-4.23,.65,.34);
 rect(4.15,-3.42,1.66,1.83);
 for(const x of [3.73,4.57])rect(x,-4.05,.72,.35);
@@ -806,7 +806,7 @@ const plan=new T.LineSegments(lineGeo,ink);scene.add(plan);
 const labelCanvas=canvasTex(512,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#544d43';c.font='500 36px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('12 400 mm',w/2,h/2);});
 const label=new T.Mesh(new T.PlaneGeometry(2.2,.55),new T.MeshBasicMaterial({map:labelCanvas,transparent:true,depthWrite:false,toneMapped:false}));label.rotation.x=-Math.PI/2;label.position.set(0,.048,-6.08);scene.add(label);
 const planLabels=new T.Group();scene.add(planLabels);
-for(const [name,x,z] of [['KITCHEN',-3.4,-4.00],['DINING',-3.65,-1.17],['POOJA',-4.75,.86],['LIVING',-.5,2.72],['FOYER',-4.65,4.55],['BEDROOM',4.12,-2.0],['STUDY',.65,-3.15],['BATH',4.35,3.85]]){
+for(const [name,x,z] of [['KITCHEN',-3.4,-4.00],['DINING',-3.70,-1.07],['POOJA',-4.75,.86],['LIVING',-.5,2.72],['FOYER',-4.65,4.55],['BEDROOM',4.12,-2.0],['STUDY',.65,-3.15],['BATH',4.35,3.85]]){
  const tex=canvasTex(256,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#655d52';c.font='600 26px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(name,w/2,h/2);});
  const mesh=new T.Mesh(new T.PlaneGeometry(1.5,.375),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}));
  mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.05,z);planLabels.add(mesh);
@@ -1115,11 +1115,11 @@ const views=[
  {title:'Foyer storage',room:'Foyer',desc:'A smoked-taupe shoe cabinet with an ivory and deep-green fluted feature.',pos:[-2.1,1.55,3.4],look:[-5.55,1.35,3.4],via:[[entryX,1.65,6.35],[entryX,1.65,4.05]]},
  {title:'TV unit',room:'Living',desc:'A charcoal media wall with fluted panels, brass reveals and floating cabinetry.',pos:[-.65,1.82,4.65],look:[-.65,1.40,.24],via:[[-3.25,1.85,4.3]]},
  {title:'Living divider',room:'Living',desc:'An open charcoal and walnut partition with champagne details and illuminated display shelves.',pos:[.40,1.72,2.80],look:[-2.75,1.40,1.75],via:[[-.25,1.76,3.55]]},
- {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-.90,2.20,1.42],look:[-3.95,.85,-.82],via:[[-1.80,2.08,1.65]]},
+ {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-.90,2.20,1.42],look:[-4.00,.85,-.72],via:[[-1.80,2.08,1.65]]},
  {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-2.05,1.65,.86],look:[-5.65,1.36,.86],via:[[-3.48,1.65,.50]]},
- {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with a taupe drawer base.',pos:[-4.25,1.64,1.22],look:[-4.25,1.43,-2.57],via:[[-4.62,1.65,.90]]},
+ {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with a taupe drawer base.',pos:[-2.12,1.64,-1.45],look:[-5.65,1.43,-1.45],via:[[-2.25,1.68,-.80]]},
  {title:'Modular kitchen',room:'Kitchen',desc:'Light sage-green base shutters, white upper cabinetry and subtle white accents.',pos:[-3.42,1.6,-.15],look:[-3.42,1.35,-4.54]},
- {title:'Kitchen island',room:'Kitchen',desc:'A white stone waterfall island with light sage-green shutters and brushed brass fittings.',pos:[-2.34,1.72,-.25],look:[-2.34,.95,-3.18]},
+ {title:'Kitchen island',room:'Kitchen',desc:'A white stone waterfall island with light sage-green shutters and brushed brass fittings.',pos:[-2.10,1.85,-1.20],look:[-4.30,.95,-3.35]},
  {title:'Study table & library rack',room:'Workspace',desc:'A warm taupe and graphite study with champagne hardware, edge-pull drawers and an illuminated library rack.',pos:[1.25,1.62,-.83],look:[.65,1.40,-4.48],via:[[.65,1.7,-1.65]]},
  {title:'Sliding wardrobe + loft',room:'Bedroom',desc:'Sliding shutters reveal softly lit storage as the view approaches.',pos:[6.5,1.55,-3.47],look:[2.2,1.40,-3.47],via:[[1.8,1.7,-1.3]]},
  {title:'Walk-in wardrobe',room:'Bedroom',desc:'Hinged shutters open to reveal illuminated shelves and hanging storage.',pos:[1.75,1.6,-3.3],look:[5.6,1.38,-3.3]},
@@ -1137,7 +1137,7 @@ function adjusted(i){
  if(i<2&&aspect<.8){p.sub(look).multiplyScalar(1.6).add(look);}
  if(i>=2&&i<4&&aspect<1.15){p.sub(look).multiplyScalar(Math.min(3.8,1.15/aspect)).add(look);}
  if(i===6&&aspect<.8){p.set(.65,1.72,3.15);return p;}
- if(i===9&&aspect<.8){p.set(-4.25,1.62,1.82);return p;}
+ if(i===9&&aspect<.8){p.set(-.55,1.62,-1.45);return p;}
  if(i===12&&aspect<.8){p.set(.80,1.66,-.48);return p;}
  if(i>=4&&aspect<.8){p.sub(look).multiplyScalar(i===8?1.4:(i===13||i===14||i===15)?1.5:1.85).add(look);}
  return p;
