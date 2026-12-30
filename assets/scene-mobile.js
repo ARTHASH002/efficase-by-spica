@@ -323,7 +323,7 @@ product('dining',-4.00,-.72,0,g=>{
   c.fillStyle='#786c5e';c.beginPath();c.moveTo(0,h*.66);c.quadraticCurveTo(w*.27,h*.53,w*.53,h*.70);c.quadraticCurveTo(w*.78,h*.58,w,h*.68);c.lineTo(w,h);c.lineTo(0,h);c.fill();
  });
  const artMat=new T.MeshBasicMaterial({map:art,side:T.DoubleSide});
- const frame=group(g,1.65,1.85,.608,Math.PI);
+ const frame=group(g,1.65,1.85,.78,Math.PI);
  box(frame,0,0,0,1.20,.88,.04,diningWood);
  const picture=new T.Mesh(new T.PlaneGeometry(1.10,.78),artMat);picture.position.z=.026;frame.add(picture);
 });
@@ -745,6 +745,10 @@ product('studyChair',.17,-3.80,Math.PI-.32,g=>{
  rounded(g,0,.79,-.225,.49,.43,.13,.065,M.taupe);
  for(const x of [-.19,.19])for(const z of [-.15,.15])rod(g,[x,.41,z],[x*1.15,.045,z*1.22],.017,studyMetal);
 });
+// Expand the architectural footprint while retaining the furniture's original dimensions.
+const layoutScale=1.28;model.scale.set(layoutScale,1,layoutScale);
+const wallAnchors={foyer:[-.43,0],pooja:[-.29,0],crockery:[-.35,0],kitchen:[0,-.46],wardrobe:[-.40,0],walkin:[.40,0],bed:[0,-1.16],dressing:[-.56,0],bath:[.47,0],study:[0,-.44],studyChair:[0,-.44],tv:[0,-.14]};
+productGroups.forEach(({id,g})=>{g.scale.x=g.scale.z=1/layoutScale;const a=wallAnchors[id];if(a){g.position.x+=a[0]*(1-1/layoutScale);g.position.z+=a[1]*(1-1/layoutScale);}});
 const rugMat=mat('#c8bba6',.98,0,fabricTex);
 const rug=box(model,-.85,.019,2.4,4.05,.022,2.55,rugMat);
 function contact(x,z,w,d){
@@ -752,63 +756,42 @@ function contact(x,z,w,d){
  let o=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}));o.rotation.x=-Math.PI/2;o.position.set(x,.033,z);model.add(o);return o;
 }
 const contacts=[contact(-.90,3.45,3.9,1.8),contact(-.9,1.95,1.8,1.6),contact(-4.00,-.72,2.7,2.4),contact(-4.30,-3.35,2.4,1.3),contact(4.15,-3.49,2.7,3.0)];
-// Architectural plan and dimension lines are drawn on the floor before the shell rises.
+// The plan is drawn from the same room envelope and product centres as the 3D scene.
 const points=[];
 function line(x,z,X,Z,y=.045){points.push(x,y,z,X,y,Z);}
 function rect(x,z,w,d){line(x-w/2,z-d/2,x+w/2,z-d/2);line(x+w/2,z-d/2,x+w/2,z+d/2);line(x+w/2,z+d/2,x-w/2,z+d/2);line(x-w/2,z+d/2,x-w/2,z-d/2);}
-rect(0,0,12.4,10.4);
-line(-6,-5,6,-5);line(-6,-5,-6,5);line(6,-5,6,5);
-line(-6,5,entryX-doorWidth/2,5);line(entryX+doorWidth/2,5,6,5);
-for(const [x,z,w,d] of [[1.8,-3.65,.15,2.7],[1.8,.65,.15,1.6],[1.8,4,.15,2],[4.7,.15,2.6,.15],[-.5,-3.75,.15,2.5],[-.65,.1,4.5,.18],[-2.75,1.75,.26,1.31],[-5.57,3.4,.6,2.65],[-5.71,.86,.62,1.78],[-4.78,.86,.90,1.12],[-.90,3.45,3.25,1.2],[-.9,1.95,1.5,1.2],[-4.00,-.72,2.18,1.06],[-5.65,-1.45,.55,2.65],[-3.42,-4.54,4.75,.72],[-4.30,-3.35,1.99,.83],[4.15,-3.49,1.85,2.32],[5.53,2.35,.6,2.2]])rect(x,z,w,d);
-line(-6.2,-5.7,6.2,-5.7);line(-6.8,-5.2,-6.8,5.2);
-for(const x of [-6.2,6.2]){line(x,-5.9,x,-5.3);line(x-.12,-5.82,x+.12,-5.58);}
-for(const z of [-5.2,5.2]){line(-7,-.0+z,-6.4,z);line(-6.92,z-.12,-6.68,z+.12);}
-// Door swings, furniture outlines and joinery details in the plan.
+const S=layoutScale;
+const scaledLine=(x,z,X,Z)=>line(x*S,z*S,X*S,Z*S);
+const scaledRect=(x,z,w,d)=>rect(x*S,z*S,w*S,d*S);
+scaledRect(0,0,12.4,10.4);
+scaledLine(-6,-5,6,-5);scaledLine(-6,-5,-6,5);scaledLine(6,-5,6,5);
+scaledLine(-6,5,entryX-doorWidth/2,5);scaledLine(entryX+doorWidth/2,5,6,5);
+for(const [x,z,w,d] of [[1.8,-3.65,.15,2.7],[1.8,.65,.15,1.6],[1.8,4,.15,2],[4.7,.15,2.6,.15],[-.5,-3.75,.15,2.5],[-.65,.1,4.5,.18]])scaledRect(x,z,w,d);
+function productCentre(id){const g=productGroups.find(p=>p.id===id).g;return [g.position.x*S,g.position.z*S];}
+function productRect(id,w,d,dx=0,dz=0){const [x,z]=productCentre(id);rect(x+dx,z+dz,w,d);}
+productRect('foyer',.78,2.65);productRect('pooja',.64,1.78);
+productRect('tv',4.35,.55);productRect('sofa',3.25,1.2);productRect('livingTable',1.5,1.2);
+productRect('divider',.26,1.31);productRect('dining',2.18,1.06);
+productRect('crockery',.55,2.65);productRect('kitchen',3.90,.79,-.45,0);productRect('island',1.99,.83);
+productRect('wardrobe',.58,2.85);productRect('walkin',.58,2.85);productRect('bed',1.85,2.32);
+productRect('dressing',.55,1.0);productRect('bath',.60,2.2);productRect('study',1.37,.65,-.37,0);
+const [dx,dz]=productCentre('dining');for(const x of [-.75,0,.75])for(const z of [-.83,.83])rect(dx+x,dz+z,.46,.45);
+const [ix,iz]=productCentre('island');rect(ix-.34,iz,.43,.34);
+const [bx,bz]=productCentre('bed');rect(bx,bz,1.66,1.83);for(const x of [-.42,.42])rect(bx+x,bz-.63,.72,.35);
+const [cx,cz]=productCentre('crockery');for(let i=1;i<4;i++){const z=cz-2.65/2+i*2.65/4;line(cx-.275,z,cx+.275,z);}
+const [fx,fz]=productCentre('foyer');for(let i=1;i<3;i++){const z=fz-2.65/2+i*2.65/3;line(fx-.39,z,fx+.39,z);}
 function arc(x,z,r,a,b,n=24){for(let i=0;i<n;i++){let t=a+(b-a)*i/n,u=a+(b-a)*(i+1)/n;line(x+r*Math.cos(t),z+r*Math.sin(t),x+r*Math.cos(u),z+r*Math.sin(u));}}
-function door(x,z,r,a,b){line(x,z,x+r*Math.cos(b),z+r*Math.sin(b));arc(x,z,r,a,b);}
-door(entryX-doorWidth/2,entryZ,doorWidth,0,-Math.PI/2);
-door(1.8,-2.3,1.0,Math.PI/2,0);
-door(1.8,1.45,.92,Math.PI/2,0);
-door(-.5,-2.5,.86,0,Math.PI/2);
-door(3.0,.15,.88,0,Math.PI/2);
-// Cabinet fronts and sliding tracks
-for(let i=1;i<6;i++){let x=-3.42-4.75/2+i*4.75/6;line(x,-4.9,x,-4.18);}
-for(let i=1;i<4;i++){let z=-1.45-2.65/2+i*2.65/4;line(-5.925,z,-5.375,z);}
-for(let i=1;i<3;i++){let z=3.4-2.65/2+i*2.65/3;line(-5.87,z,-5.27,z);}
-rect(-3.9,-4.55,.76,.42);
-for(const x of [-4.1,-3.75])for(const z of [-4.65,-4.43])arc(x,z,.085,0,Math.PI*2,14);
-rect(-4.64,-3.35,.43,.34);
-for(let i=1;i<4;i++){let x=-.65-4.5/2+i*4.5/4;line(x,.01,x,.19);}
-// Individual open partition fins and display bay in plan.
-for(let k=0;k<5;k++)rect(-2.75,2.28-k*.112,.17,.060);
-line(-2.88,1.685,-2.62,1.685);
-rect(-.65,.39,3.9,.52);rect(-.65,.28,2.65,.08);
-rect(-.90,3.88,3.02,.22);
-for(const x of [-1.93,-.90,.13])rect(x,3.40,.93,.78);
-for(const x of [-2.25,-1.93])arc(x,3.9,.06,0,Math.PI*2,12);
-arc(-.9,1.95,.70,0,Math.PI*2,40);
-for(const x of [-4.75,-4.00,-3.25])for(const z of [-1.55,.11]){rect(x,z,.46,.45);line(x-.22,z+Math.sign(z+.72)*.15,x+.22,z+Math.sign(z+.72)*.15);}
-for(const x of [3.42,4.17,4.92])rect(x,-4.23,.65,.34);
-rect(4.15,-3.42,1.66,1.83);
-for(const x of [3.73,4.57])rect(x,-4.05,.72,.35);
-// Closed two-panel sliding wardrobe with overlapping staggered panels on double tracks.
-rect(2.20,-3.47,.58,2.85);line(2.46,-4.87,2.46,-3.43);line(2.51,-3.51,2.51,-2.07);
-rect(5.53,2.35,.48,.62);
-arc(5.52,2.35,.16,0,Math.PI*2,24);
-rect(4.12,2.38,.60,.75);
-// Study joinery in the same positions as the 3D model: desk, library and chair.
-rect(.28,-4.525,1.37,.65);rect(1.38,-4.48,.69,.52);rect(.27,-3.80,.51,.48);
-line(.83,-4.74,.83,-4.29);line(1.38,-4.74,1.38,-4.22);
+const doorX=(entryX-doorWidth/2)*S, doorZ=entryZ*S;line(doorX,doorZ,doorX,doorZ-doorWidth*S);arc(doorX,doorZ,doorWidth*S,0,-Math.PI/2);
 const lineGeo=new T.BufferGeometry();lineGeo.setAttribute('position',new T.Float32BufferAttribute(points,3));
 const ink=new T.LineBasicMaterial({color:'#3e3932',transparent:true,opacity:1,toneMapped:false,depthWrite:false});
 const plan=new T.LineSegments(lineGeo,ink);scene.add(plan);
-const labelCanvas=canvasTex(512,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#544d43';c.font='500 36px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('12 400 mm',w/2,h/2);});
-const label=new T.Mesh(new T.PlaneGeometry(2.2,.55),new T.MeshBasicMaterial({map:labelCanvas,transparent:true,depthWrite:false,toneMapped:false}));label.rotation.x=-Math.PI/2;label.position.set(0,.048,-6.08);scene.add(label);
+const labelCanvas=canvasTex(512,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#544d43';c.font='500 36px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('CONCEPT FLOOR PLAN',w/2,h/2);});
+const label=new T.Mesh(new T.PlaneGeometry(2.2,.55),new T.MeshBasicMaterial({map:labelCanvas,transparent:true,depthWrite:false,toneMapped:false}));label.rotation.x=-Math.PI/2;label.position.set(0,.048,-6.08*layoutScale);scene.add(label);
 const planLabels=new T.Group();scene.add(planLabels);
 for(const [name,x,z] of [['KITCHEN',-3.4,-4.00],['DINING',-3.70,-1.07],['POOJA',-4.75,.86],['LIVING',-.5,2.72],['FOYER',-4.65,4.55],['BEDROOM',4.12,-2.0],['STUDY',.65,-3.15],['BATH',4.35,3.85]]){
  const tex=canvasTex(256,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#655d52';c.font='600 26px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(name,w/2,h/2);});
  const mesh=new T.Mesh(new T.PlaneGeometry(1.5,.375),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}));
- mesh.rotation.x=-Math.PI/2;mesh.position.set(x,.05,z);planLabels.add(mesh);
+ mesh.rotation.x=-Math.PI/2;mesh.position.set(x*layoutScale,.05,z*layoutScale);planLabels.add(mesh);
 }
 
 // Product finishes and accessories are part of the same model throughout the journey.
@@ -841,7 +824,7 @@ for(const z of [1.05,2.45,3.85]){
 }
 batch(windows);
 // A low-rise residence shown in architectural linework.
-const tower=new T.Group();scene.add(tower);
+const tower=new T.Group();tower.scale.set(layoutScale,1,layoutScale);scene.add(tower);
 const towerInkPoints=[];
 function archLine(x,y,z,X,Y,Z){towerInkPoints.push(x,y,z,X,Y,Z);}
 function archBox(x,y,z,w,h,d){
@@ -1140,6 +1123,8 @@ const views=[
  {title:'Dressing unit',room:'Bedroom',desc:'An illuminated framed mirror, a floating drawer console and an upholstered stool.',pos:[5.55,1.55,-.85],look:[2.36,1.35,-.85]},
  {title:'Bathroom vanity',room:'Bathroom',desc:'A floating vanity with twin ceramic basins, brushed nickel taps and a lit mirror.',pos:[2.35,1.6,2.35],look:[5.53,1.40,2.35],via:[[2.8,1.7,1.1]]}
 ];
+// Keep the walkthrough and its routes aligned with the enlarged room layout.
+views.forEach((v,i)=>{for(const p of [v.pos,v.look,...(v.via||[])]){p[0]*=layoutScale;p[2]*=layoutScale;}if(i===2)v.pos[1]*=layoutScale;});
 let aspect=1,paths=[],cameraPositions=[],cameraRotations=[],lastBuild=-1,lastScene=-1,initial=performance.now(),interacted=false,raf=0,progress=0;
 let viewportW=1,viewportH=1;
 let wardrobeActive=-1,wardrobeStart=0;
@@ -1149,9 +1134,9 @@ function adjusted(i){
  const v=views[i],p=V(...v.pos),look=V(...v.look);
  if(i<2&&aspect<.8){p.sub(look).multiplyScalar(1.6).add(look);}
  if(i>=2&&i<4&&aspect<1.15){p.sub(look).multiplyScalar(Math.min(3.8,1.15/aspect)).add(look);}
- if(i===6&&aspect<.8){p.set(.65,1.72,3.15);return p;}
- if(i===9&&aspect<.8){p.set(-.55,1.62,-1.45);return p;}
- if(i===12&&aspect<.8){p.set(.80,1.66,-.48);return p;}
+ if(i===6&&aspect<.8){p.set(.65*layoutScale,1.72,3.15*layoutScale);return p;}
+ if(i===9&&aspect<.8){p.set(-.55*layoutScale,1.62,-1.45*layoutScale);return p;}
+ if(i===12&&aspect<.8){p.set(.80*layoutScale,1.66,-.48*layoutScale);return p;}
  if(i>=4&&aspect<.8){p.sub(look).multiplyScalar(i===8?1.4:(i===13||i===14||i===15)?1.5:1.85).add(look);}
  return p;
 }
