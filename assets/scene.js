@@ -1097,7 +1097,7 @@ const views=[
  {title:'TV unit',room:'Living',desc:'A charcoal media wall with fluted panels, brass reveals and floating cabinetry.',pos:[-.70,1.78,3.15],look:[-.70,1.40,-.06],via:[[-3.15,1.75,3.7]]},
  {title:'Living divider',room:'Living',desc:'An open charcoal and walnut partition with champagne details and illuminated display shelves.',pos:[-.45,1.72,2.75],look:[-2.58,1.40,.45],via:[[-.50,1.76,3.3]]},
  {title:'Dining table',room:'Dining',desc:'A rectangular stone table with upholstered seating, warm pendant lighting and framed artwork.',pos:[-3.05,2.20,1.80],look:[-3.86,.85,-1.355],via:[[-3.05,1.98,2.15]]},
- {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-3.50,1.65,1.225],look:[-6.71,1.36,1.225],via:[[-3.55,1.65,1.80]]},
+ {title:'Pooja unit',room:'Prayer corner',desc:'An independent contemporary Indian prayer corner with mocha storage, brass jali and a softly lit shrine.',pos:[-4.35,1.62,1.225],look:[-6.71,1.36,1.225],via:[[-3.85,1.65,1.80]]},
  {title:'Crockery unit',room:'Dining',desc:'Four bronze-framed glass display bays with a taupe drawer base.',pos:[-3.30,1.64,-1.225],look:[-6.65,1.43,-1.225],via:[[-3.50,1.68,-.45]]},
  {title:'Modular kitchen',room:'Kitchen',desc:'Light sage-green base shutters, white upper cabinetry and subtle white accents.',pos:[-3.90,1.65,-1.95],look:[-3.88,1.35,-5.35]},
  {title:'Kitchen island',room:'Kitchen',desc:'A white stone waterfall island with light sage-green shutters and brushed brass fittings.',pos:[-2.60,1.90,-1.85],look:[-4.875,.95,-3.56]},
@@ -1207,7 +1207,7 @@ function paint(now){
  productGroups.forEach(({g})=>{g.visible=furniture>.01;g.scale.y=Math.max(.001,furniture);});
  const nearest=Math.round(raw);
  const hidden={
-  4:['sofa'],5:['pooja','dining','crockery'],7:['tv'],8:[],9:['dining','island','kitchen'],10:['crockery','dining','island','tv','divider','pooja'],11:['crockery','dining','tv','divider'],
+  4:['sofa'],5:['pooja','dining','crockery'],7:['tv'],8:['divider'],9:['dining','island','kitchen'],10:['crockery','dining','island','tv','divider','pooja'],11:['crockery','dining','tv','divider'],
   13:['bed','walkin','dressing'],14:['bed','wardrobe','study','island'],15:['wardrobe','walkin'],16:['bed','wardrobe'],17:[]
  }[nearest]||[];
  productGroups.forEach(({id,g})=>{if(hidden.includes(id)||(id==='diningChairs'&&hidden.includes('dining'))||(id==='studyChair'&&hidden.includes('study')))g.visible=false;});
